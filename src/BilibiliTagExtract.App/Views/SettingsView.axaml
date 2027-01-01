@@ -37,7 +37,7 @@
                      Text="SQLite 数据库保存在应用自己的数据目录中，启动时自动创建并执行模式迁移。V1 目录只作为导入来源，不会被修改。" />
           <Border Classes="soft" Margin="0,3,0,0">
             <StackPanel Spacing="6">
-              <TextBlock Text="默认位置" Classes="caption" />
+              <TextBlock Text="当前数据目录" Classes="caption" />
               <TextBlock Classes="mono" Text="{Binding DataDirectory}" />
             </StackPanel>
           </Border>

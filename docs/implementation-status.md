@@ -10,7 +10,7 @@
 - `Microsoft.Data.Sqlite` 11.0.1，模式版本 2，WAL；从版本 1 数据库自动迁移。
 - 表：`schema_migrations`、`categories`、`videos`、`video_tags`、`embeddings`、`labels`、`settings`、`llm_cache`、`model_artifacts`。
 - 首次启动建库并写入 12 个起始类别；`system-other`（“其他”）为固定兜底类别。
-- 数据目录默认由 `AppPaths` 计算，可用 `BILITAGE_V2_DATA_DIR` 覆盖。模型产物写入 `<数据目录>/models/`。
+- 数据目录优先使用本地 AppData；若不可写，`AppPaths.GetWritableDataDirectory` 依次尝试 Roaming AppData、Documents、可执行文件旁 `data`、当前目录 `data`，并在启动时验证可写性。显式 `BILITAGE_V2_DATA_DIR` 不会静默回退；目标不可写会报错。模型产物写入 `<数据目录>/models/`，设置页显示实际数据目录。
 
 ### V1 合并 JSON 导入与视频库
 
@@ -75,7 +75,7 @@
 
 ### 测试与构建
 
-- 34 个测试，覆盖类别/路径、文本模板、向量数学、V1 导入、存储/迁移、零样本、相似检索、真实 ONNX 冒烟、提示词构造与解析、LLM 服务（模拟客户端）、LLM HTTP 客户端（模拟 HTTP）、封面缩放、ML.NET 训练与应用。
+- 36 个测试，覆盖类别/路径（含可写目录回退入口）、文本模板、向量数学、V1 导入、存储/迁移、零样本、相似检索、真实 ONNX 冒烟、提示词构造与解析、LLM 服务（模拟客户端）、LLM HTTP 客户端（模拟 HTTP）、封面缩放、ML.NET 训练与应用。
 - 真实 ONNX 冒烟只在设置 `BILITAGE_TEST_MODEL_DIR` 时执行实际推理。
 - Debug 与 Release 构建通过，0 警告、0 错误；CI 使用普通 `dotnet test`（当前本地受限环境需直接运行测试程序）。
 

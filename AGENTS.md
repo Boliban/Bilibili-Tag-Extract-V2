@@ -7,7 +7,7 @@
 - 日期：2027-01-01。
 - 版本：`v0.3` 核心 MVP。已包含 SQLite、V1 合并 JSON 导入、类别新增/编辑、BGE-small-zh-v1.5 ONNX embedding、零样本分类、相似视频检索、`v3-vision` LLM 客户端与缓存、ML.NET 分类头训练与应用、分析与设置界面。
 - 未实现：零样本概率校准/低阈值、常驻内存向量索引与 ANN、混淆矩阵、模型过期自动标记、类别归档界面、独立 `prompts/` 文件、性能基准与打包。真实 LLM API 未用真实密钥调用。
-- 已有验证：Debug/Release 构建通过；34 个测试通过；真实 BGE 模型与合成数据完成导入→向量化→零样本→相似检索；合成 LLM 标签上训练并应用 ML.NET 分类头；LLM HTTP 客户端使用模拟 HTTP 响应测试；8 个页面用无头渲染检查。真实 ONNX 冒烟只在提供 `BILITAGE_TEST_MODEL_DIR` 时执行。
+- 已有验证：Debug/Release 构建通过；36 个测试通过；真实 BGE 模型与合成数据完成导入→向量化→零样本→相似检索；合成 LLM 标签上训练并应用 ML.NET 分类头；LLM HTTP 客户端使用模拟 HTTP 响应测试；8 个页面用无头渲染检查；不可写 AppData 时数据目录会回退到可写位置。真实 ONNX 冒烟只在提供 `BILITAGE_TEST_MODEL_DIR` 时执行。
 
 不要把规划中的能力写成已经实现的能力。性能结论必须来自本仓库或明确标注来源的实测。
 

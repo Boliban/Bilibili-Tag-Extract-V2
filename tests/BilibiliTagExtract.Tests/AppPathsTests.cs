@@ -1,4 +1,5 @@
 using BilibiliTagExtract.Infrastructure.Storage;
+using BilibiliTagExtract.Infrastructure.Embeddings;
 
 namespace BilibiliTagExtract.Tests;
 
@@ -44,6 +45,31 @@ public sealed class AppPathsTests
             Assert.True(Path.IsPathRooted(dataDirectory));
             Assert.EndsWith(Path.DirectorySeparatorChar + AppPaths.AppDirectoryName, dataDirectory);
         });
+    }
+
+    [Fact]
+    public void Writable_data_directory_uses_explicit_override_and_creates_it()
+    {
+        using TestDataDirectory directory = new();
+        string desired = Path.Combine(directory.Path, "fresh-data");
+        RunWithOverride(desired, () =>
+        {
+            string actual = AppPaths.GetWritableDataDirectory();
+
+            Assert.Equal(Path.GetFullPath(desired), actual);
+            Assert.True(Directory.Exists(actual));
+            Assert.Empty(Directory.EnumerateFiles(actual, ".bilitage-write-probe-*"));
+        });
+    }
+
+    [Fact]
+    public void Embedding_default_directory_follows_the_selected_data_directory()
+    {
+        using TestDataDirectory directory = new();
+
+        Assert.Equal(
+            Path.Combine(Path.GetFullPath(directory.Path), "models", EmbeddingModelLocator.DefaultFolderName),
+            EmbeddingModelLocator.GetDefaultDirectory(directory.Path));
     }
 
     private static void RunWithOverride(string value, Action assertion)

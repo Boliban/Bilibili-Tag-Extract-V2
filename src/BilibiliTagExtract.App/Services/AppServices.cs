@@ -21,7 +21,7 @@ public sealed class AppServices
 
     public AppServices(string? dataDirectory = null)
     {
-        Store = new BilibiliStore(dataDirectory ?? AppPaths.GetDataDirectory());
+        Store = new BilibiliStore(dataDirectory ?? AppPaths.GetWritableDataDirectory());
         Store.Initialize();
         VectorSearch = new VectorSearchService(Store);
         Http = new HttpClient(new SocketsHttpHandler
@@ -49,7 +49,7 @@ public sealed class AppServices
     public string? SessionLlmApiKey { get; set; }
 
     public string? ResolveEmbeddingModelDirectory() =>
-        EmbeddingModelLocator.Resolve(Store.GetSetting(EmbeddingModelSettingKey));
+        EmbeddingModelLocator.Resolve(Store.GetSetting(EmbeddingModelSettingKey), Store.DataDirectory);
 
     public string GetEmbeddingModelStatus()
     {
@@ -78,7 +78,7 @@ public sealed class AppServices
         {
             throw new InvalidOperationException(
                 "未找到 embedding 模型。请把 BGE-small-zh-v1.5 的 ONNX 文件放在设置中的模型目录，" +
-                $"或设置环境变量 {EmbeddingModelLocator.EnvironmentVariable}。默认目录：{EmbeddingModelLocator.DefaultDirectory}");
+                $"或设置环境变量 {EmbeddingModelLocator.EnvironmentVariable}。默认目录：{EmbeddingModelLocator.GetDefaultDirectory(Store.DataDirectory)}");
         }
 
         return new OnnxEmbeddingService(directory);

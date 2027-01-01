@@ -10,16 +10,26 @@ public static class EmbeddingModelLocator
     public static string DefaultDirectory =>
         Path.Combine(AppPaths.ModelsDirectory, DefaultFolderName);
 
-    public static string? Resolve(string? configuredDirectory)
+    public static string GetDefaultDirectory(string dataDirectory) =>
+        Path.Combine(Path.GetFullPath(dataDirectory), "models", DefaultFolderName);
+
+    public static string? Resolve(string? configuredDirectory, string? dataDirectory = null)
     {
         string? environmentDirectory = Environment.GetEnvironmentVariable(EnvironmentVariable);
-        string?[] candidates =
-        [
+        var candidates = new List<string?>
+        {
             configuredDirectory,
             environmentDirectory,
-            DefaultDirectory,
-            AppPaths.ModelsDirectory,
-        ];
+        };
+        if (!string.IsNullOrWhiteSpace(dataDirectory))
+        {
+            string actualDataDirectory = Path.GetFullPath(dataDirectory);
+            candidates.Add(GetDefaultDirectory(actualDataDirectory));
+            candidates.Add(Path.Combine(actualDataDirectory, "models"));
+        }
+
+        candidates.Add(DefaultDirectory);
+        candidates.Add(AppPaths.ModelsDirectory);
 
         foreach (string? candidate in candidates)
         {

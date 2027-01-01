@@ -16,7 +16,7 @@
 | --- | --- | --- |
 | 运行时与语言 | .NET 10、C# | 已使用 |
 | 桌面界面 | Avalonia 12.2.2、Fluent2 主题、CommunityToolkit.Mvvm 8.4.2 | 已使用 |
-| 测试 | xUnit v3 4.0.4、Microsoft.Testing.Platform | 34 个测试；其中真实 ONNX 验证需显式提供模型目录 |
+| 测试 | xUnit v3 4.0.4、Microsoft.Testing.Platform | 36 个测试；其中真实 ONNX 验证需显式提供模型目录 |
 | 本地存储 | SQLite，通过 `Microsoft.Data.Sqlite` 访问 | 已接入；模式版本 1，WAL |
 | 文本 embedding | ONNX Runtime 1.32.0、`Microsoft.ML.Tokenizers` 3.0.0；BGE-small-zh-v1.5 | 已接入真实模型推理；模型权重不随仓库分发 |
 | 分类头训练 | ML.NET 6.0.0，冻结 embedding，训练轻量多分类头 | 已接入训练、测试集指标、模型保存与应用当前模型；只支持 512 维 BGE 向量 |
@@ -64,7 +64,9 @@ dotnet test BilibiliTagExtractV2.slnx
 └─ config.json            （可选；缺失时使用 512 维、512 token 默认值）
 ```
 
-默认目录是 `<本地应用数据>/BilibiliTagExtractV2/models/bge-small-zh-v1.5`。也可以启动后到“设置 → 模型目录”选择文件夹并保存，或设置环境变量 `BILITAGE_V2_EMBEDDING_MODEL_DIR`。当前实现只支持 BGE-small-zh-v1.5 的 BERT/CLS 池化输出；模型卡标注 MIT，但 ONNX 转换文件与分词器文件的实际许可需要自行核对。
+默认目录是 `<当前数据目录>/models/bge-small-zh-v1.5`。也可以启动后到“设置 → 模型目录”选择文件夹并保存，或设置环境变量 `BILITAGE_V2_EMBEDDING_MODEL_DIR`。当前实现只支持 BGE-small-zh-v1.5 的 BERT/CLS 池化输出；模型卡标注 MIT，但 ONNX 转换文件与分词器文件的实际许可需要自行核对。
+
+数据目录优先使用 `%LOCALAPPDATA%\BilibiliTagExtractV2`。如果该位置不可写，应用会依次尝试 Roaming AppData、Documents、可执行文件旁的 `data` 目录和当前工作目录的 `data` 目录；“设置”页会显示实际使用的路径。显式设置 `BILITAGE_V2_DATA_DIR` 时不会静默切换，目标不可写会直接报错。这解决了受限运行环境中默认 AppData 目录被拒绝时无法启动的问题。
 
 本次开发用合成数据验证了真实模型的零样本推理。合成数据与模型文件都没有提交。
 

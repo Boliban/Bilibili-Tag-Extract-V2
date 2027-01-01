@@ -16,7 +16,7 @@ public sealed partial class SettingsViewModel(AppServices services) : PageViewMo
 
     public string DataDirectory => services.Store.DataDirectory;
 
-    public string EmbeddingDefaultDirectory => EmbeddingModelLocator.DefaultDirectory;
+    public string EmbeddingDefaultDirectory => EmbeddingModelLocator.GetDefaultDirectory(services.Store.DataDirectory);
 
     [ObservableProperty]
     public partial string EmbeddingModelPath { get; set; } = string.Empty;
@@ -46,7 +46,7 @@ public sealed partial class SettingsViewModel(AppServices services) : PageViewMo
     {
         EmbeddingModelPath = services.Store.GetSetting(AppServices.EmbeddingModelSettingKey)
             ?? services.ResolveEmbeddingModelDirectory()
-            ?? EmbeddingModelLocator.DefaultDirectory;
+            ?? EmbeddingDefaultDirectory;
         EmbeddingModelStatus = services.GetEmbeddingModelStatus();
         LlmBaseUrl = services.Store.GetSetting(AppServices.LlmBaseUrlSettingKey) ?? AppServices.DefaultLlmBaseUrl;
         LlmModel = services.Store.GetSetting(AppServices.LlmModelSettingKey) ?? AppServices.DefaultLlmModel;
