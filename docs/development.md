@@ -74,6 +74,7 @@ CI 使用普通 GitHub runner 的 `dotnet test`，不要为了让本地受限环
 | Microsoft.ML.Tokenizers | 3.0.0 | BERT WordPiece 分词 |
 | Microsoft.ML | 6.0.0 | 分类头训练与预测 |
 | SkiaSharp | 3.119.4 | 封面解码、缩放与 JPEG 编码 |
+| SkiaSharp.NativeAssets.Linux | 3.119.4 | 仅测试项目引用，供 Linux CI 加载 Skia 原生库 |
 | xunit.v3 | 4.0.4 | 测试框架与 MTP 集成 |
 
 后续候选依赖（2027-01-01 查询 nuget.org 的稳定版；未加入项目，兼容性未验证）：
