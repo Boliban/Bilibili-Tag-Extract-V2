@@ -1,0 +1,127 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BilibiliTagExtract.App.ViewModels"
+             x:Class="BilibiliTagExtract.App.Views.TrainingView"
+             x:DataType="vm:TrainingViewModel">
+  <StackPanel Spacing="16">
+    <Grid ColumnDefinitions="3*,2*">
+      <Border Classes="card" Margin="0,0,14,0">
+        <StackPanel Spacing="13">
+          <TextBlock Classes="eyebrow" Text="SUPERVISED HEAD" />
+          <TextBlock Classes="section" Text="用标注结果训练分类头" />
+          <TextBlock Classes="body"
+                     Text="冻结 embedding，只训练轻量多分类头。已有向量可以直接复用；新增标签时不需要重新编码全部视频。" />
+
+          <Border Classes="soft">
+            <Grid ColumnDefinitions="Auto,*">
+              <TextBlock Text="01" Foreground="{StaticResource AccentBrush}" FontWeight="Bold" FontSize="12" Margin="0,2,14,0" />
+              <StackPanel Grid.Column="1" Spacing="3">
+                <TextBlock Text="选择训练标签" FontWeight="SemiBold" FontSize="13.5" />
+                <TextBlock Classes="caption" Text="使用 LLM 暂定标签和人工标签；零样本、分类头和相似检索的预测默认排除。" />
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <Border Classes="soft">
+            <Grid ColumnDefinitions="Auto,*">
+              <TextBlock Text="02" Foreground="{StaticResource AccentBrush}" FontWeight="Bold" FontSize="12" Margin="0,2,14,0" />
+              <StackPanel Grid.Column="1" Spacing="3">
+                <TextBlock Text="固定数据与模型快照" FontWeight="SemiBold" FontSize="13.5" />
+                <TextBlock Classes="caption" Text="记录标签来源、类别版本、embedding 模型和数据集指纹，便于复现。" />
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <Border Classes="soft">
+            <Grid ColumnDefinitions="Auto,*">
+              <TextBlock Text="03" Foreground="{StaticResource AccentBrush}" FontWeight="Bold" FontSize="12" Margin="0,2,14,0" />
+              <StackPanel Grid.Column="1" Spacing="3">
+                <TextBlock Text="训练并验证" FontWeight="SemiBold" FontSize="13.5" />
+                <TextBlock Classes="caption" Text="按类别分层划分训练、验证与测试集，报告准确率、宏平均 F1 和混淆矩阵。" />
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <Border Classes="soft">
+            <Grid ColumnDefinitions="Auto,*">
+              <TextBlock Text="04" Foreground="{StaticResource AccentBrush}" FontWeight="Bold" FontSize="12" Margin="0,2,14,0" />
+              <StackPanel Grid.Column="1" Spacing="3">
+                <TextBlock Text="保存版本并启用" FontWeight="SemiBold" FontSize="13.5" />
+                <TextBlock Classes="caption" Text="训练产物独立保存；类别变化或数据更新后标记为过期，由用户决定是否重新训练。" />
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <Button Classes="primary"
+                  Content="训练分类头"
+                  IsEnabled="False"
+                  HorizontalAlignment="Left" />
+        </StackPanel>
+      </Border>
+
+      <Border Grid.Column="1" Classes="card">
+        <StackPanel Spacing="12">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Classes="eyebrow" Text="EVALUATION" VerticalAlignment="Center" />
+            <Border Grid.Column="1" Classes="pill" Background="{StaticResource AmberSoftBrush}">
+              <TextBlock Classes="pillText" Text="尚无模型" Foreground="{StaticResource AmberBrush}" />
+            </Border>
+          </Grid>
+          <TextBlock Classes="section" Text="验证指标" />
+
+          <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
+            <Border Classes="soft" Margin="0,0,6,8">
+              <StackPanel Spacing="3">
+                <TextBlock Text="准确率" Classes="caption" />
+                <TextBlock Text="—" FontSize="24" FontWeight="SemiBold" />
+              </StackPanel>
+            </Border>
+            <Border Grid.Column="1" Classes="soft" Margin="6,0,0,8">
+              <StackPanel Spacing="3">
+                <TextBlock Text="宏平均 F1" Classes="caption" />
+                <TextBlock Text="—" FontSize="24" FontWeight="SemiBold" />
+              </StackPanel>
+            </Border>
+            <Border Grid.Row="1" Classes="soft" Margin="0,0,6,0">
+              <StackPanel Spacing="3">
+                <TextBlock Text="训练样本" Classes="caption" />
+                <TextBlock Text="0" FontSize="24" FontWeight="SemiBold" />
+              </StackPanel>
+            </Border>
+            <Border Grid.Row="1" Grid.Column="1" Classes="soft" Margin="6,0,0,0">
+              <StackPanel Spacing="3">
+                <TextBlock Text="当前模型" Classes="caption" />
+                <TextBlock Text="无" FontSize="24" FontWeight="SemiBold" />
+              </StackPanel>
+            </Border>
+          </Grid>
+
+          <Border Height="1" Background="{StaticResource LineBrush}" />
+          <TextBlock Classes="caption"
+                     Text="当前没有训练任务。接入数据后，本页会展示每次训练的指标、数据集指纹、训练时间与启用状态；未测量的指标不会填入示例值。" />
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <Border Classes="card" Padding="20">
+      <StackPanel Spacing="11">
+        <TextBlock Classes="eyebrow" Text="WHY A LINEAR HEAD" />
+        <TextBlock Classes="section" Text="训练分类头，而不是先微调 embedding" />
+        <Grid ColumnDefinitions="*,*,*">
+          <StackPanel Margin="0,0,20,0" Spacing="4">
+            <TextBlock Text="冷启动成本低" FontWeight="SemiBold" FontSize="13.5" />
+            <TextBlock Classes="caption" Text="直接复用首次分类生成的向量；训练只需标签和向量，不重新跑 ONNX。" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Margin="0,0,20,0" Spacing="4">
+            <TextBlock Text="迭代快" FontWeight="SemiBold" FontSize="13.5" />
+            <TextBlock Classes="caption" Text="类别调整后可快速重训，并且能在 CPU 上完成。是否更快以基准测试为准。" />
+          </StackPanel>
+          <StackPanel Grid.Column="2" Spacing="4">
+            <TextBlock Text="容易审计" FontWeight="SemiBold" FontSize="13.5" />
+            <TextBlock Classes="caption" Text="模型文件小，标签来源、类别快照和数据集指纹可以随版本保存。" />
+          </StackPanel>
+        </Grid>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

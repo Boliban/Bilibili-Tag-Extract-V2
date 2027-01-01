@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>BilibiliTagExtract.Core</RootNamespace>
+    <AssemblyName>BilibiliTagExtract.Core</AssemblyName>
+  </PropertyGroup>
+</Project>

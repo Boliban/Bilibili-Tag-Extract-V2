@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/BilibiliTagExtract.App/BilibiliTagExtract.App.csproj" />
+    <Project Path="src/BilibiliTagExtract.Core/BilibiliTagExtract.Core.csproj" />
+    <Project Path="src/BilibiliTagExtract.Infrastructure/BilibiliTagExtract.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/BilibiliTagExtract.Tests/BilibiliTagExtract.Tests.csproj" />
+  </Folder>
+</Solution>

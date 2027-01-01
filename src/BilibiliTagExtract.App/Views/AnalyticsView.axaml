@@ -1,0 +1,131 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BilibiliTagExtract.App.ViewModels"
+             x:Class="BilibiliTagExtract.App.Views.AnalyticsView"
+             x:DataType="vm:AnalyticsViewModel">
+  <StackPanel Spacing="16">
+    <Grid ColumnDefinitions="*,*,*,*">
+      <Border Classes="card" Margin="0,0,12,0" Padding="18">
+        <StackPanel Spacing="5">
+          <TextBlock Text="视频总量" Classes="caption" />
+          <TextBlock Text="0" Classes="metric" FontSize="26" />
+          <TextBlock Text="已导入且去重" Classes="caption" />
+        </StackPanel>
+      </Border>
+      <Border Grid.Column="1" Classes="card" Margin="0,0,12,0" Padding="18">
+        <StackPanel Spacing="5">
+          <TextBlock Text="已归类" Classes="caption" />
+          <TextBlock Text="0" Classes="metric" FontSize="26" />
+          <TextBlock Text="存在最终类别" Classes="caption" />
+        </StackPanel>
+      </Border>
+      <Border Grid.Column="2" Classes="card" Margin="0,0,12,0" Padding="18">
+        <StackPanel Spacing="5">
+          <TextBlock Text="覆盖率" Classes="caption" />
+          <TextBlock Text="0%" Classes="metric" FontSize="26" />
+          <TextBlock Text="已归类 ÷ 视频总量" Classes="caption" />
+        </StackPanel>
+      </Border>
+      <Border Grid.Column="3" Classes="card" Padding="18">
+        <StackPanel Spacing="5">
+          <TextBlock Text="平均置信度" Classes="caption" />
+          <TextBlock Text="—" Classes="metric" FontSize="26" />
+          <TextBlock Text="仅统计已校准的预测" Classes="caption" />
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <Border Classes="card" Padding="20">
+      <StackPanel Spacing="4">
+        <TextBlock Classes="section" Text="分类分析" />
+        <TextBlock Classes="body"
+                   Text="下面的视图在接入数据后由本地查询生成。当前为空状态，不显示虚构的图表数据。" />
+      </StackPanel>
+    </Border>
+
+    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
+      <Border Classes="card" Margin="0,0,12,12">
+        <StackPanel Spacing="12">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Classes="section" Text="类别分布" FontSize="16" />
+            <Border Grid.Column="1" Classes="pill"><TextBlock Classes="pillText" Text="数量 / 占比" /></Border>
+          </Grid>
+          <TextBlock Classes="caption" Text="按最终类别统计视频数量和占比；类别来自用户定义，不是写死的词表。" />
+          <Border Background="{StaticResource SoftBrush}" CornerRadius="12" Height="118" BorderBrush="#EDF1EE" BorderThickness="1">
+            <TextBlock Text="等待分类数据"
+                       Classes="caption"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center" />
+          </Border>
+          <Grid ColumnDefinitions="*,*">
+            <TextBlock Classes="caption" Text="最大类别 —" />
+            <TextBlock Grid.Column="1" Classes="caption" Text="未归类 0" HorizontalAlignment="Right" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <Border Grid.Column="1" Classes="card" Margin="0,0,0,12">
+        <StackPanel Spacing="12">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Classes="section" Text="时间趋势" FontSize="16" />
+            <Border Grid.Column="1" Classes="pill"><TextBlock Classes="pillText" Text="按月" /></Border>
+          </Grid>
+          <TextBlock Classes="caption" Text="按观看月份查看总量与各类别占比的变化，用于发现兴趣迁移。" />
+          <Border Background="{StaticResource SoftBrush}" CornerRadius="12" Height="118" BorderBrush="#EDF1EE" BorderThickness="1">
+            <TextBlock Text="等待带观看时间的视频"
+                       Classes="caption"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center" />
+          </Border>
+          <Grid ColumnDefinitions="*,*">
+            <TextBlock Classes="caption" Text="时间范围 —" />
+            <TextBlock Grid.Column="1" Classes="caption" Text="月度增量 —" HorizontalAlignment="Right" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <Border Grid.Row="1" Classes="card" Margin="0,0,12,0">
+        <StackPanel Spacing="12">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Classes="section" Text="标签来源" FontSize="16" />
+            <Border Grid.Column="1" Classes="pill"><TextBlock Classes="pillText" Text="5 种方式" /></Border>
+          </Grid>
+          <TextBlock Classes="caption" Text="人工、LLM、零样本 embedding、分类头与相似检索各自贡献多少最终标签。" />
+          <Border Background="{StaticResource SoftBrush}" CornerRadius="12" Height="118" BorderBrush="#EDF1EE" BorderThickness="1">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8">
+              <TextBlock Text="等待标签记录" Classes="caption" HorizontalAlignment="Center" />
+              <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                <Border Classes="pill" Padding="9,4"><TextBlock Classes="pillText" Text="人工" /></Border>
+                <Border Classes="pill" Padding="9,4"><TextBlock Classes="pillText" Text="LLM" /></Border>
+                <Border Classes="pill" Padding="9,4"><TextBlock Classes="pillText" Text="零样本" /></Border>
+                <Border Classes="pill" Padding="9,4"><TextBlock Classes="pillText" Text="分类头" /></Border>
+                <Border Classes="pill" Padding="9,4"><TextBlock Classes="pillText" Text="相似" /></Border>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+          <TextBlock Classes="caption" Text="修正后的标签会保留最初来源与人工确认记录。" />
+        </StackPanel>
+      </Border>
+
+      <Border Grid.Row="1" Grid.Column="1" Classes="card">
+        <StackPanel Spacing="12">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Classes="section" Text="置信度与校准" FontSize="16" />
+            <Border Grid.Column="1" Classes="pill"><TextBlock Classes="pillText" Text="验证集" /></Border>
+          </Grid>
+          <TextBlock Classes="caption" Text="置信度分布与可靠性曲线。零样本的原始余弦相似度只有在验证集校准后才作为概率展示。" />
+          <Border Background="{StaticResource SoftBrush}" CornerRadius="12" Height="118" BorderBrush="#EDF1EE" BorderThickness="1">
+            <TextBlock Text="等待预测与验证标签"
+                       Classes="caption"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center" />
+          </Border>
+          <TextBlock Classes="caption" Text="校准误差 —   ·   Brier 分数 —" />
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <TextBlock Classes="caption"
+               Text="当前未引入图表库和数据查询。实现后，分析页从本地 SQLite 读取聚合结果；向量相似度与 LLM 调用不会因为打开分析页而触发。" />
+  </StackPanel>
+</UserControl>

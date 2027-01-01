@@ -1,0 +1,100 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BilibiliTagExtract.App.ViewModels"
+             x:Class="BilibiliTagExtract.App.Views.CategoriesView"
+             x:DataType="vm:CategoriesViewModel">
+  <StackPanel Spacing="16">
+    <Border Classes="card" Padding="20">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <Border Width="62" Height="62" CornerRadius="18" Background="{StaticResource AccentSoftBrush}">
+          <TextBlock Text="{Binding CategoryCount}"
+                     Classes="metric"
+                     Foreground="{StaticResource AccentBrush}"
+                     HorizontalAlignment="Center"
+                     VerticalAlignment="Center" />
+        </Border>
+        <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center" Spacing="4">
+          <TextBlock Classes="section" Text="起始类别集" />
+          <TextBlock Classes="body"
+                     Text="名称取自 V1 默认类别，描述为 V2 新增。这些卡片目前只读；编辑、增删和持久化将在类别管理功能中接入。" />
+        </StackPanel>
+        <Border Grid.Column="2"
+                Background="{StaticResource AmberSoftBrush}"
+                CornerRadius="100"
+                Padding="12,6"
+                VerticalAlignment="Center">
+          <TextBlock Text="只读预览"
+                     Foreground="{StaticResource AmberBrush}"
+                     FontSize="11.5"
+                     FontWeight="SemiBold" />
+        </Border>
+      </Grid>
+    </Border>
+
+    <ItemsControl ItemsSource="{Binding Categories}">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <WrapPanel Orientation="Horizontal" />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:CategoryCardItem">
+          <Border Classes="card"
+                  Width="300"
+                  Margin="0,0,14,14"
+                  Padding="18">
+            <StackPanel Spacing="10">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <Border Width="10"
+                        Height="10"
+                        CornerRadius="5"
+                        Background="{Binding AccentBrush}"
+                        VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1"
+                           Text="{Binding Name}"
+                           Margin="10,0,0,0"
+                           FontSize="16"
+                           FontWeight="SemiBold"
+                           Foreground="{StaticResource InkBrush}" />
+                <Border Grid.Column="2"
+                        Background="{StaticResource SoftBrush}"
+                        CornerRadius="8"
+                        Padding="8,3">
+                  <TextBlock Text="{Binding IndexLabel}"
+                             FontSize="11"
+                             Foreground="{StaticResource FaintBrush}" />
+                </Border>
+              </Grid>
+              <TextBlock Classes="body"
+                         Text="{Binding Description}"
+                         MinHeight="42" />
+              <Border Height="1" Background="{StaticResource LineBrush}" />
+              <TextBlock Classes="caption" Text="用于零样本类别原型的描述" />
+            </StackPanel>
+          </Border>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <Border Classes="card" Padding="20">
+      <StackPanel Spacing="10">
+        <TextBlock Classes="eyebrow" Text="CATEGORY CONVENTIONS" />
+        <TextBlock Classes="section" Text="类别设计的约定" />
+        <Grid ColumnDefinitions="*,*,*">
+          <StackPanel Margin="0,0,18,0" Spacing="4">
+            <TextBlock Text="名称与 ID" FontWeight="SemiBold" FontSize="13.5" />
+            <TextBlock Classes="caption" Text="名称唯一；重命名时保持类别 ID 不变，已有标签仍可追溯。" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Margin="0,0,18,0" Spacing="4">
+            <TextBlock Text="描述参与分类" FontWeight="SemiBold" FontSize="13.5" />
+            <TextBlock Classes="caption" Text="描述会编码成类别原型；修改名称或描述后，需要重算零样本得分。" />
+          </StackPanel>
+          <StackPanel Grid.Column="2" Spacing="4">
+            <TextBlock Text="删除与归档" FontWeight="SemiBold" FontSize="13.5" />
+            <TextBlock Classes="caption" Text="被使用的类别先归档；旧预测保留类别快照，分类头需要重训。" />
+          </StackPanel>
+        </Grid>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

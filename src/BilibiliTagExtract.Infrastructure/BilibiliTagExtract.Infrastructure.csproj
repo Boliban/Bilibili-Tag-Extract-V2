@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>BilibiliTagExtract.Infrastructure</RootNamespace>
+    <AssemblyName>BilibiliTagExtract.Infrastructure</AssemblyName>
+  </PropertyGroup>
+
+</Project>

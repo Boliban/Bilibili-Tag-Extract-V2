@@ -1,0 +1,159 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BilibiliTagExtract.App.ViewModels"
+             x:Class="BilibiliTagExtract.App.Views.OverviewView"
+             x:DataType="vm:OverviewViewModel">
+  <StackPanel Spacing="16">
+    <Grid ColumnDefinitions="*,*,*,*">
+      <Border Classes="card" Margin="0,0,12,0" Padding="20">
+        <StackPanel Spacing="10">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="视频" Classes="caption" VerticalAlignment="Center" />
+            <Border Grid.Column="1" Width="30" Height="30" CornerRadius="9" Background="{StaticResource AccentSoftBrush}">
+              <TextBlock Text="视" Foreground="{StaticResource AccentBrush}" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+          </Grid>
+          <TextBlock Classes="metric" Text="{Binding VideoCount}" />
+          <TextBlock Classes="caption" Text="已导入的视频记录" />
+        </StackPanel>
+      </Border>
+
+      <Border Grid.Column="1" Classes="card" Margin="0,0,12,0" Padding="20">
+        <StackPanel Spacing="10">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="类别" Classes="caption" VerticalAlignment="Center" />
+            <Border Grid.Column="1" Width="30" Height="30" CornerRadius="9" Background="#EDF2FC">
+              <TextBlock Text="类" Foreground="#4F6FC8" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+          </Grid>
+          <TextBlock Classes="metric" Text="{Binding CategoryCount}" />
+          <TextBlock Classes="caption" Text="起始类别，可继续编辑" />
+        </StackPanel>
+      </Border>
+
+      <Border Grid.Column="2" Classes="card" Margin="0,0,12,0" Padding="20">
+        <StackPanel Spacing="10">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="向量" Classes="caption" VerticalAlignment="Center" />
+            <Border Grid.Column="1" Width="30" Height="30" CornerRadius="9" Background="#F2ECFA">
+              <TextBlock Text="向" Foreground="#7555B5" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+          </Grid>
+          <TextBlock Classes="metric" Text="{Binding VectorCount}" />
+          <TextBlock Classes="caption" Text="已保存的 embedding" />
+        </StackPanel>
+      </Border>
+
+      <Border Grid.Column="3" Classes="card" Padding="20">
+        <StackPanel Spacing="10">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="LLM" Classes="caption" VerticalAlignment="Center" />
+            <Border Grid.Column="1" Width="30" Height="30" CornerRadius="9" Background="{StaticResource RoseSoftBrush}">
+              <TextBlock Text="智" Foreground="{StaticResource RoseBrush}" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+          </Grid>
+          <TextBlock Classes="metric" Text="{Binding LlmStatus}" />
+          <TextBlock Classes="caption" Text="v3-vision 通道尚未接入" />
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <Grid ColumnDefinitions="3*,2*">
+      <Border Classes="card" Margin="0,0,14,0">
+        <StackPanel Spacing="13">
+          <TextBlock Classes="eyebrow" Text="PLANNED WORKFLOW" />
+          <TextBlock Classes="section" Text="从导入到可用的分类" />
+          <TextBlock Classes="body"
+                     Text="先把已有数据放进本地库，再确定类别和标签来源。下面三步目前只展示计划流程，按钮尚未启用。" />
+
+          <Border Classes="soft">
+            <Grid ColumnDefinitions="Auto,*">
+              <TextBlock Text="01" Foreground="{StaticResource AccentBrush}" FontWeight="Bold" FontSize="12" Margin="0,2,14,0" />
+              <StackPanel Grid.Column="1" Spacing="3">
+                <TextBlock Text="导入已有数据" FontWeight="SemiBold" FontSize="13.5" />
+                <TextBlock Classes="caption" Text="读取 V1 的合并历史文件，保留标题、分区、标签与封面地址。" />
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <Border Classes="soft">
+            <Grid ColumnDefinitions="Auto,*">
+              <TextBlock Text="02" Foreground="{StaticResource AccentBrush}" FontWeight="Bold" FontSize="12" Margin="0,2,14,0" />
+              <StackPanel Grid.Column="1" Spacing="3">
+                <TextBlock Text="确定类别" FontWeight="SemiBold" FontSize="13.5" />
+                <TextBlock Classes="caption" Text="编辑名称、描述和颜色。描述是零样本分类的类别语义来源。" />
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <Border Classes="soft">
+            <Grid ColumnDefinitions="Auto,*">
+              <TextBlock Text="03" Foreground="{StaticResource AccentBrush}" FontWeight="Bold" FontSize="12" Margin="0,2,14,0" />
+              <StackPanel Grid.Column="1" Spacing="3">
+                <TextBlock Text="选择分类方式" FontWeight="SemiBold" FontSize="13.5" />
+                <TextBlock Classes="caption" Text="零样本 embedding、LLM 多模态标注，或用标注结果训练轻量分类头。" />
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,3,0,0">
+            <Button Classes="primary" Content="导入 V1 合并文件" IsEnabled="False" />
+            <Button Classes="ghost" Content="查看类别" IsEnabled="False" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <Border Grid.Column="1" Classes="card">
+        <StackPanel Spacing="13">
+          <TextBlock Classes="eyebrow" Text="PIPELINE" />
+          <TextBlock Classes="section" Text="四条分类路径" />
+          <TextBlock Classes="body" Text="每条路径的结果都会记录来源和模型版本。" />
+
+          <Border Classes="soft" Padding="13,10">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <Border Width="8" Height="8" CornerRadius="4" Background="{StaticResource AccentBrush}" VerticalAlignment="Center" />
+              <StackPanel Grid.Column="1" Margin="11,0,8,0" Spacing="2">
+                <TextBlock Text="零样本 embedding" FontWeight="SemiBold" FontSize="13" />
+                <TextBlock Text="标题 + 分区 + 标签" Classes="caption" />
+              </StackPanel>
+              <TextBlock Grid.Column="2" Classes="status" Text="待接入" VerticalAlignment="Center" />
+            </Grid>
+          </Border>
+
+          <Border Classes="soft" Padding="13,10">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <Border Width="8" Height="8" CornerRadius="4" Background="{StaticResource RoseBrush}" VerticalAlignment="Center" />
+              <StackPanel Grid.Column="1" Margin="11,0,8,0" Spacing="2">
+                <TextBlock Text="LLM 多模态标注" FontWeight="SemiBold" FontSize="13" />
+                <TextBlock Text="v3-vision · 标题 + 封面" Classes="caption" />
+              </StackPanel>
+              <TextBlock Grid.Column="2" Classes="status" Text="待接入" VerticalAlignment="Center" />
+            </Grid>
+          </Border>
+
+          <Border Classes="soft" Padding="13,10">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <Border Width="8" Height="8" CornerRadius="4" Background="#7A61C7" VerticalAlignment="Center" />
+              <StackPanel Grid.Column="1" Margin="11,0,8,0" Spacing="2">
+                <TextBlock Text="相似视频" FontWeight="SemiBold" FontSize="13" />
+                <TextBlock Text="复用向量与邻居标签" Classes="caption" />
+              </StackPanel>
+              <TextBlock Grid.Column="2" Classes="status" Text="待接入" VerticalAlignment="Center" />
+            </Grid>
+          </Border>
+
+          <Border Classes="soft" Padding="13,10">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <Border Width="8" Height="8" CornerRadius="4" Background="#4F7BD9" VerticalAlignment="Center" />
+              <StackPanel Grid.Column="1" Margin="11,0,8,0" Spacing="2">
+                <TextBlock Text="训练分类头" FontWeight="SemiBold" FontSize="13" />
+                <TextBlock Text="LLM / 人工标签" Classes="caption" />
+              </StackPanel>
+              <TextBlock Grid.Column="2" Classes="status" Text="待接入" VerticalAlignment="Center" />
+            </Grid>
+          </Border>
+        </StackPanel>
+      </Border>
+    </Grid>
+  </StackPanel>
+</UserControl>

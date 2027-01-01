@@ -1,0 +1,80 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BilibiliTagExtract.App.ViewModels"
+             x:Class="BilibiliTagExtract.App.Views.VideosView"
+             x:DataType="vm:VideosViewModel">
+  <StackPanel Spacing="16">
+    <Border Classes="card" Padding="16">
+      <Grid ColumnDefinitions="*,Auto,Auto">
+        <TextBox Grid.Column="0"
+                 IsEnabled="False"
+                 PlaceholderText="搜索标题、BV 号或 UP 主（尚未接入）"
+                 Margin="0,0,10,0" />
+        <Button Grid.Column="1"
+                Classes="ghost"
+                Content="筛选"
+                IsEnabled="False"
+                Margin="0,0,10,0" />
+        <Button Grid.Column="2"
+                Classes="primary"
+                Content="导入 JSON"
+                IsEnabled="False" />
+      </Grid>
+    </Border>
+
+    <Border Classes="card" Padding="0" ClipToBounds="True">
+      <Grid RowDefinitions="Auto,*">
+        <Border Background="{StaticResource SoftBrush}"
+                BorderBrush="{StaticResource LineBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="22,13">
+          <Grid ColumnDefinitions="2.4*,1.15*,1.15*,0.95*,1*">
+            <TextBlock Text="视频" Classes="caption" />
+            <TextBlock Grid.Column="1" Text="分区" Classes="caption" />
+            <TextBlock Grid.Column="2" Text="类别" Classes="caption" />
+            <TextBlock Grid.Column="3" Text="来源" Classes="caption" />
+            <TextBlock Grid.Column="4" Text="观看时间" Classes="caption" />
+          </Grid>
+        </Border>
+
+        <StackPanel Grid.Row="1" Margin="30,54,30,58" HorizontalAlignment="Center" MaxWidth="560" Spacing="12">
+          <Border Width="58"
+                  Height="58"
+                  CornerRadius="18"
+                  Background="{StaticResource AccentSoftBrush}"
+                  HorizontalAlignment="Center">
+            <TextBlock Text="库"
+                       Foreground="{StaticResource AccentBrush}"
+                       FontSize="20"
+                       FontWeight="SemiBold"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center" />
+          </Border>
+          <TextBlock Classes="section"
+                     Text="视频库为空"
+                     HorizontalAlignment="Center" />
+          <TextBlock Classes="body"
+                     Text="导入 V1 的 merged_history_with_tags.json 后，标题、分区、标签和封面地址会进入本地数据库。"
+                     TextAlignment="Center" />
+          <StackPanel Orientation="Horizontal"
+                      Spacing="8"
+                      HorizontalAlignment="Center"
+                      Margin="0,4,0,0">
+            <Border Classes="pill">
+              <TextBlock Classes="pillText" Text="merge 数组 JSON" />
+            </Border>
+            <Border Classes="pill">
+              <TextBlock Classes="pillText" Text="detail_tags 兼容字符串与对象" />
+            </Border>
+            <Border Classes="pill">
+              <TextBlock Classes="pillText" Text="bvid 去重" />
+            </Border>
+          </StackPanel>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <TextBlock Classes="caption"
+               Text="当前骨架不包含导入、标签抓取、历史合并与 CSV 统计。后续实现会把进度和失败项放在本页，并保持 V1 文件只读。" />
+  </StackPanel>
+</UserControl>

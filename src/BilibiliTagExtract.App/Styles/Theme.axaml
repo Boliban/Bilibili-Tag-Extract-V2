@@ -1,0 +1,22 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <SolidColorBrush x:Key="CanvasBrush" Color="#F4F6F3" />
+  <SolidColorBrush x:Key="CardBrush" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="SoftBrush" Color="#F7F9F7" />
+  <SolidColorBrush x:Key="LineBrush" Color="#E2E8E3" />
+  <SolidColorBrush x:Key="InkBrush" Color="#18231F" />
+  <SolidColorBrush x:Key="MutedBrush" Color="#65756F" />
+  <SolidColorBrush x:Key="FaintBrush" Color="#8C9994" />
+  <SolidColorBrush x:Key="AccentBrush" Color="#1D7A6A" />
+  <SolidColorBrush x:Key="AccentStrongBrush" Color="#155F53" />
+  <SolidColorBrush x:Key="AccentSoftBrush" Color="#E4F2EE" />
+  <SolidColorBrush x:Key="AccentLightBrush" Color="#8BD8C8" />
+  <SolidColorBrush x:Key="RoseBrush" Color="#D9557D" />
+  <SolidColorBrush x:Key="RoseSoftBrush" Color="#FBE9EF" />
+  <SolidColorBrush x:Key="AmberBrush" Color="#A86A16" />
+  <SolidColorBrush x:Key="AmberSoftBrush" Color="#FAF0DC" />
+  <SolidColorBrush x:Key="SidebarBrush" Color="#101917" />
+  <SolidColorBrush x:Key="SidebarRaisedBrush" Color="#1C2D28" />
+  <SolidColorBrush x:Key="SidebarTextBrush" Color="#B7C6C0" />
+  <SolidColorBrush x:Key="SidebarMutedBrush" Color="#73827D" />
+</ResourceDictionary>

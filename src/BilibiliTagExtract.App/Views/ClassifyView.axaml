@@ -1,0 +1,109 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BilibiliTagExtract.App.ViewModels"
+             x:Class="BilibiliTagExtract.App.Views.ClassifyView"
+             x:DataType="vm:ClassifyViewModel">
+  <StackPanel Spacing="16">
+    <Grid ColumnDefinitions="*,*">
+      <Border Classes="card" Margin="0,0,13,0">
+        <StackPanel Spacing="14">
+          <Grid ColumnDefinitions="*,Auto">
+            <Border Classes="pill" HorizontalAlignment="Left">
+              <TextBlock Classes="pillText" Text="无需训练" />
+            </Border>
+            <TextBlock Grid.Column="1"
+                       Text="01"
+                       Foreground="{StaticResource LineBrush}"
+                       FontSize="26"
+                       FontWeight="Bold" />
+          </Grid>
+          <TextBlock Classes="section" Text="Embedding 零样本分类" />
+          <TextBlock Classes="body"
+                     Text="用预训练中文 embedding 分别编码视频与类别描述，按余弦相似度选择类别。类别描述修改后只需重算类别向量，不必重新编码全部视频。" />
+
+          <Border Classes="soft">
+            <StackPanel Spacing="8">
+              <Grid ColumnDefinitions="86,*">
+                <TextBlock Classes="caption" Text="视频输入" />
+                <TextBlock Grid.Column="1" FontSize="12.5" TextWrapping="Wrap" Text="标题、分区、标签" />
+              </Grid>
+              <Grid ColumnDefinitions="86,*">
+                <TextBlock Classes="caption" Text="类别输入" />
+                <TextBlock Grid.Column="1" FontSize="12.5" TextWrapping="Wrap" Text="名称、描述" />
+              </Grid>
+              <Grid ColumnDefinitions="86,*">
+                <TextBlock Classes="caption" Text="输出" />
+                <TextBlock Grid.Column="1" FontSize="12.5" TextWrapping="Wrap" Text="类别、相似度、校准后置信度" />
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <Button Classes="primary"
+                  Content="生成向量并分类"
+                  IsEnabled="False"
+                  HorizontalAlignment="Left" />
+        </StackPanel>
+      </Border>
+
+      <Border Grid.Column="1" Classes="card">
+        <StackPanel Spacing="14">
+          <Grid ColumnDefinitions="*,Auto">
+            <Border Classes="pill" HorizontalAlignment="Left" Background="{StaticResource RoseSoftBrush}">
+              <TextBlock Classes="pillText" Text="标题 + 封面" Foreground="{StaticResource RoseBrush}" />
+            </Border>
+            <TextBlock Grid.Column="1"
+                       Text="02"
+                       Foreground="{StaticResource LineBrush}"
+                       FontSize="26"
+                       FontWeight="Bold" />
+          </Grid>
+          <TextBlock Classes="section" Text="LLM 多模态标注" />
+          <TextBlock Classes="body"
+                     Text="按 V2 的 v3-vision 提示词，把标题、分区、标签与封面交给支持图像输入、兼容 OpenAI 对话接口的模型。DeepSeek 默认使用 deepseek-flash。" />
+
+          <Border Classes="soft">
+            <StackPanel Spacing="8">
+              <Grid ColumnDefinitions="86,*">
+                <TextBlock Classes="caption" Text="提示词" />
+                <TextBlock Grid.Column="1" FontSize="12.5" TextWrapping="Wrap" Text="v3-vision，保留 V3 数组输出格式" />
+              </Grid>
+              <Grid ColumnDefinitions="86,*">
+                <TextBlock Classes="caption" Text="封面" />
+                <TextBlock Grid.Column="1" FontSize="12.5" TextWrapping="Wrap" Text="下载并缩放后，以 base64 data URL 发送" />
+              </Grid>
+              <Grid ColumnDefinitions="86,*">
+                <TextBlock Classes="caption" Text="结果" />
+                <TextBlock Grid.Column="1" FontSize="12.5" TextWrapping="Wrap" Text="暂定标签，记录模型与提示词版本" />
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <Button Classes="primary"
+                  Content="调用 LLM 标注"
+                  IsEnabled="False"
+                  HorizontalAlignment="Left" />
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <Border Classes="card" Padding="20">
+      <Grid ColumnDefinitions="Auto,*">
+        <Border Width="34" Height="34" CornerRadius="11" Background="{StaticResource AmberSoftBrush}">
+          <TextBlock Text="!"
+                     Foreground="{StaticResource AmberBrush}"
+                     FontWeight="Bold"
+                     HorizontalAlignment="Center"
+                     VerticalAlignment="Center" />
+        </Border>
+        <StackPanel Grid.Column="1" Margin="13,0,0,0" Spacing="4">
+          <TextBlock Text="标签来源与模型版本会随结果一起保存" FontWeight="SemiBold" FontSize="13.5" />
+          <TextBlock Classes="body"
+                     Text="LLM 标注作为暂定标签供人工复核和训练使用；零样本、分类头和相似视频的预测不会自动进入训练集。缺少封面或模型不支持图像输入时，结果会明确标记为未使用封面。" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <TextBlock Classes="caption"
+               Text="当前没有执行接口、模型下载器或 API 客户端；本页只说明两种分类方式的输入、输出与边界。" />
+  </StackPanel>
+</UserControl>

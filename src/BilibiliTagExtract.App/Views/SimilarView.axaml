@@ -1,0 +1,101 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BilibiliTagExtract.App.ViewModels"
+             x:Class="BilibiliTagExtract.App.Views.SimilarView"
+             x:DataType="vm:SimilarViewModel">
+  <StackPanel Spacing="16">
+    <Border Background="#14221F" CornerRadius="20" Padding="26">
+      <Grid ColumnDefinitions="3*,2*">
+        <StackPanel Spacing="8">
+          <TextBlock Text="REUSE, DO NOT RECOMPUTE"
+                     Foreground="{StaticResource AccentLightBrush}"
+                     FontSize="11"
+                     FontWeight="SemiBold"
+                     LetterSpacing="1.2" />
+          <TextBlock Text="用已有向量找相似视频"
+                     Foreground="White"
+                     FontSize="24"
+                     FontWeight="SemiBold" />
+          <TextBlock Text="视频只需向量化一次。相似检索比较已保存的向量，不重复调用 embedding 模型，也不依赖 LLM。"
+                     Foreground="#BCD0CA"
+                     FontSize="13.5"
+                     TextWrapping="Wrap"
+                     LineHeight="21"
+                     MaxWidth="600"
+                     HorizontalAlignment="Left" />
+        </StackPanel>
+
+        <Border Grid.Column="1"
+                Background="#1D312C"
+                CornerRadius="14"
+                Padding="16"
+                Margin="28,0,0,0"
+                VerticalAlignment="Center">
+          <StackPanel Spacing="9">
+            <TextBlock Text="检索方式" Foreground="#8FA7A0" FontSize="11.5" />
+            <TextBlock Text="同一 embedding 模型" Foreground="White" FontSize="13.5" FontWeight="SemiBold" />
+            <TextBlock Text="归一化向量的余弦相似度" Foreground="#BCD0CA" FontSize="12.5" />
+            <TextBlock Text="精确检索 · Top-K 邻居" Foreground="#BCD0CA" FontSize="12.5" />
+          </StackPanel>
+        </Border>
+      </Grid>
+    </Border>
+
+    <Border Classes="card" Padding="16">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBox IsEnabled="False"
+                 PlaceholderText="输入 BV 号，或从视频库选择一个视频（尚未接入）"
+                 Margin="0,0,10,0" />
+        <Button Grid.Column="1"
+                Classes="primary"
+                Content="查找相似视频"
+                IsEnabled="False" />
+      </Grid>
+    </Border>
+
+    <Grid ColumnDefinitions="*,*,*">
+      <Border Classes="card" Margin="0,0,12,0" Padding="18">
+        <StackPanel Spacing="7">
+          <TextBlock Text="已保存向量" Classes="caption" />
+          <TextBlock Text="0" Classes="metric" FontSize="26" />
+          <TextBlock Text="可复用的视频向量" Classes="caption" />
+        </StackPanel>
+      </Border>
+      <Border Grid.Column="1" Classes="card" Margin="0,0,12,0" Padding="18">
+        <StackPanel Spacing="7">
+          <TextBlock Text="带标签的邻居" Classes="caption" />
+          <TextBlock Text="0" Classes="metric" FontSize="26" />
+          <TextBlock Text="可参与加权投票的视频" Classes="caption" />
+        </StackPanel>
+      </Border>
+      <Border Grid.Column="2" Classes="card" Padding="18">
+        <StackPanel Spacing="7">
+          <TextBlock Text="上次检索耗时" Classes="caption" />
+          <TextBlock Text="—" Classes="metric" FontSize="26" />
+          <TextBlock Text="接入后记录 p50 / p95" Classes="caption" />
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <Border Classes="card" Padding="28">
+      <StackPanel Spacing="11" HorizontalAlignment="Center" MaxWidth="640">
+        <Border Width="58" Height="58" CornerRadius="18" Background="#F0ECFA" HorizontalAlignment="Center">
+          <TextBlock Text="似"
+                     Foreground="#7555B5"
+                     FontSize="20"
+                     FontWeight="SemiBold"
+                     HorizontalAlignment="Center"
+                     VerticalAlignment="Center" />
+        </Border>
+        <TextBlock Classes="section" Text="还没有可用于对比的向量" HorizontalAlignment="Center" />
+        <TextBlock Classes="body"
+                   Text="完成首次 embedding 分类后，视频向量会与模型标识、文本哈希一起保存。相似视频页据此返回最近邻，并可按邻居标签生成归类建议。"
+                   TextAlignment="Center" />
+        <Border Classes="soft" Margin="0,5,0,0">
+          <TextBlock Classes="caption"
+                     Text="归类建议不会直接覆盖人工标签。达到阈值的建议可手动接受；自动写入需要显式开启，并记录邻居、相似度和阈值。" />
+        </Border>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>
