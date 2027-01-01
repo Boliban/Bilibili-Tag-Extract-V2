@@ -12,7 +12,7 @@ public sealed partial class SettingsViewModel(AppServices services) : PageViewMo
 
     public override string Title => "设置";
 
-    public override string Description => "配置本地数据目录和 embedding 模型位置。密钥不会写入数据库或仓库。";
+    public override string Description => "配置 embedding 模型与 LLM 接口。API Key 只从环境变量或本次会话读取，不写入数据库或仓库。";
 
     public string DataDirectory => services.Store.DataDirectory;
 
@@ -24,12 +24,36 @@ public sealed partial class SettingsViewModel(AppServices services) : PageViewMo
     [ObservableProperty]
     public partial string EmbeddingModelStatus { get; set; } = string.Empty;
 
+    [ObservableProperty]
+    public partial string LlmBaseUrl { get; set; } = AppServices.DefaultLlmBaseUrl;
+
+    [ObservableProperty]
+    public partial string LlmModel { get; set; } = AppServices.DefaultLlmModel;
+
+    [ObservableProperty]
+    public partial string LlmBatchSize { get; set; } = AppServices.DefaultLlmBatchSize.ToString();
+
+    [ObservableProperty]
+    public partial string LlmExtraPrompt { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string SessionLlmApiKey { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string LlmKeyStatus { get; set; } = string.Empty;
+
     public override Task RefreshAsync()
     {
         EmbeddingModelPath = services.Store.GetSetting(AppServices.EmbeddingModelSettingKey)
             ?? services.ResolveEmbeddingModelDirectory()
             ?? EmbeddingModelLocator.DefaultDirectory;
         EmbeddingModelStatus = services.GetEmbeddingModelStatus();
+        LlmBaseUrl = services.Store.GetSetting(AppServices.LlmBaseUrlSettingKey) ?? AppServices.DefaultLlmBaseUrl;
+        LlmModel = services.Store.GetSetting(AppServices.LlmModelSettingKey) ?? AppServices.DefaultLlmModel;
+        LlmBatchSize = (services.Store.GetSetting(AppServices.LlmBatchSizeSettingKey) ?? AppServices.DefaultLlmBatchSize.ToString());
+        LlmExtraPrompt = services.Store.GetSetting(AppServices.LlmExtraPromptSettingKey) ?? string.Empty;
+        SessionLlmApiKey = services.SessionLlmApiKey ?? string.Empty;
+        LlmKeyStatus = services.GetLlmApiKeyStatus();
         return Task.CompletedTask;
     }
 
@@ -54,6 +78,39 @@ public sealed partial class SettingsViewModel(AppServices services) : PageViewMo
             EmbeddingModelPath = path;
             EmbeddingModelStatus = services.GetEmbeddingModelStatus();
             StatusMessage = "embedding 模型目录已保存。";
+        });
+    }
+
+    [RelayCommand]
+    private async Task SaveLlmSettingsAsync()
+    {
+        if (!int.TryParse(LlmBatchSize, out int batchSize) || batchSize < 1 || batchSize > 20)
+        {
+            StatusMessage = "错误：每请求条数必须是 1 到 20 的整数。";
+            return;
+        }
+
+        if (!Uri.TryCreate(LlmBaseUrl.Trim(), UriKind.Absolute, out Uri? uri) ||
+            (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp) ||
+            (uri.Scheme == Uri.UriSchemeHttp && !uri.IsLoopback))
+        {
+            StatusMessage = "错误：Base URL 必须是 HTTPS；HTTP 仅允许 localhost/回环地址。";
+            return;
+        }
+
+        await RunBusyAsync(async (cancellationToken, _) =>
+        {
+            await Task.Run(() =>
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                services.Store.SetSetting(AppServices.LlmBaseUrlSettingKey, LlmBaseUrl.Trim());
+                services.Store.SetSetting(AppServices.LlmModelSettingKey, LlmModel.Trim());
+                services.Store.SetSetting(AppServices.LlmBatchSizeSettingKey, batchSize.ToString());
+                services.Store.SetSetting(AppServices.LlmExtraPromptSettingKey, LlmExtraPrompt.Trim());
+            }, cancellationToken);
+            services.SessionLlmApiKey = string.IsNullOrWhiteSpace(SessionLlmApiKey) ? null : SessionLlmApiKey.Trim();
+            LlmKeyStatus = services.GetLlmApiKeyStatus();
+            StatusMessage = "LLM 配置已保存；会话密钥没有写入数据库。";
         });
     }
 }

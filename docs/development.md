@@ -53,6 +53,8 @@ CI 使用普通 GitHub runner 的 `dotnet test`，不要为了让本地受限环
 - 存储与导入：V1 JSON 两种标签格式、重复 BV、类别规则、模式初始化、统计；
 - 零样本与相似检索：向量缓存复用、人工标签不被覆盖、Top-K 排除自身与人工采用邻居类别；
 - 真实模型冒烟：仅设置 `BILITAGE_TEST_MODEL_DIR` 时执行 BGE ONNX 推理。
+- LLM：v3-vision 提示词/解析/缓存键、批次与拆批回退、模拟 HTTP 的请求体与空响应处理、封面缩放。
+- 训练：人工/LLM 标签筛选、ML.NET 训练、测试集指标、模型产物与应用自动标签。
 
 ## 3. 依赖管理
 
@@ -70,8 +72,8 @@ CI 使用普通 GitHub runner 的 `dotnet test`，不要为了让本地受限环
 | Microsoft.Data.Sqlite | 11.0.1 | SQLite 访问 |
 | Microsoft.ML.OnnxRuntime | 1.32.0 | ONNX 推理 |
 | Microsoft.ML.Tokenizers | 3.0.0 | BERT WordPiece 分词 |
-| Microsoft.ML | 6.0.0 | 已引用，分类头训练尚未接入 |
-| SkiaSharp | 3.119.4 | 与 Avalonia 对齐的图像处理依赖；封面处理尚未接入 |
+| Microsoft.ML | 6.0.0 | 分类头训练与预测 |
+| SkiaSharp | 3.119.4 | 封面解码、缩放与 JPEG 编码 |
 | xunit.v3 | 4.0.4 | 测试框架与 MTP 集成 |
 
 后续候选依赖（2027-01-01 查询 nuget.org 的稳定版；未加入项目，兼容性未验证）：

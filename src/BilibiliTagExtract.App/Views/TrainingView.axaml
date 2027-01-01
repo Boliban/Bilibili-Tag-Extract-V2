@@ -37,7 +37,7 @@
               <TextBlock Text="03" Foreground="{StaticResource AccentBrush}" FontWeight="Bold" FontSize="12" Margin="0,2,14,0" />
               <StackPanel Grid.Column="1" Spacing="3">
                 <TextBlock Text="训练并验证" FontWeight="SemiBold" FontSize="13.5" />
-                <TextBlock Classes="caption" Text="按类别分层划分训练、验证与测试集，报告准确率、宏平均 F1 和混淆矩阵。" />
+                <TextBlock Classes="caption" Text="按类别分层划分训练、验证与测试集，报告测试集准确率与宏平均 F1。" />
               </StackPanel>
             </Grid>
           </Border>
@@ -47,15 +47,24 @@
               <TextBlock Text="04" Foreground="{StaticResource AccentBrush}" FontWeight="Bold" FontSize="12" Margin="0,2,14,0" />
               <StackPanel Grid.Column="1" Spacing="3">
                 <TextBlock Text="保存版本并启用" FontWeight="SemiBold" FontSize="13.5" />
-                <TextBlock Classes="caption" Text="训练产物独立保存；类别变化或数据更新后标记为过期，由用户决定是否重新训练。" />
+                <TextBlock Classes="caption" Text="训练产物独立保存；再次训练会生成新版本并设为当前模型，旧版本文件保留。" />
               </StackPanel>
             </Grid>
           </Border>
 
-          <Button Classes="primary"
-                  Content="训练分类头"
-                  IsEnabled="False"
-                  HorizontalAlignment="Left" />
+          <Border Classes="soft">
+            <TextBlock Classes="caption" Text="{Binding EligibleSummary}" />
+          </Border>
+
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Button Classes="primary"
+                    Content="训练分类头"
+                    Command="{Binding TrainCommand}" />
+            <Button Classes="ghost"
+                    Content="应用当前模型"
+                    Command="{Binding ApplyModelCommand}"
+                    IsEnabled="{Binding HasModel}" />
+          </StackPanel>
         </StackPanel>
       </Border>
 
@@ -64,41 +73,41 @@
           <Grid ColumnDefinitions="*,Auto">
             <TextBlock Classes="eyebrow" Text="EVALUATION" VerticalAlignment="Center" />
             <Border Grid.Column="1" Classes="pill" Background="{StaticResource AmberSoftBrush}">
-              <TextBlock Classes="pillText" Text="尚无模型" Foreground="{StaticResource AmberBrush}" />
+              <TextBlock Classes="pillText" Text="测试集" Foreground="{StaticResource AmberBrush}" />
             </Border>
           </Grid>
-          <TextBlock Classes="section" Text="验证指标" />
+          <TextBlock Classes="section" Text="测试集指标" />
 
           <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
             <Border Classes="soft" Margin="0,0,6,8">
               <StackPanel Spacing="3">
                 <TextBlock Text="准确率" Classes="caption" />
-                <TextBlock Text="—" FontSize="24" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding AccuracyText}" FontSize="24" FontWeight="SemiBold" />
               </StackPanel>
             </Border>
             <Border Grid.Column="1" Classes="soft" Margin="6,0,0,8">
               <StackPanel Spacing="3">
                 <TextBlock Text="宏平均 F1" Classes="caption" />
-                <TextBlock Text="—" FontSize="24" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding MacroF1Text}" FontSize="24" FontWeight="SemiBold" />
               </StackPanel>
             </Border>
             <Border Grid.Row="1" Classes="soft" Margin="0,0,6,0">
               <StackPanel Spacing="3">
-                <TextBlock Text="训练样本" Classes="caption" />
-                <TextBlock Text="0" FontSize="24" FontWeight="SemiBold" />
+                <TextBlock Text="样本数" Classes="caption" />
+                <TextBlock Text="{Binding SampleCountText}" FontSize="24" FontWeight="SemiBold" />
               </StackPanel>
             </Border>
             <Border Grid.Row="1" Grid.Column="1" Classes="soft" Margin="6,0,0,0">
               <StackPanel Spacing="3">
                 <TextBlock Text="当前模型" Classes="caption" />
-                <TextBlock Text="无" FontSize="24" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding ModelVersionText}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
               </StackPanel>
             </Border>
           </Grid>
 
           <Border Height="1" Background="{StaticResource LineBrush}" />
           <TextBlock Classes="caption"
-                     Text="当前没有训练任务。接入数据后，本页会展示每次训练的指标、数据集指纹、训练时间与启用状态；未测量的指标不会填入示例值。" />
+                     Text="指标来自最近一次启用模型的独立测试集。训练只读取人工/LLM 标签和已有向量；应用模型只会写入自动标签，不覆盖人工或 LLM 标签。" />
         </StackPanel>
       </Border>
     </Grid>

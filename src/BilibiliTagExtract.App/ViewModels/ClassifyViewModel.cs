@@ -1,6 +1,7 @@
 using BilibiliTagExtract.App.Services;
 using BilibiliTagExtract.Core.Models;
 using BilibiliTagExtract.Infrastructure.Classification;
+using BilibiliTagExtract.Infrastructure.Llm;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -12,15 +13,40 @@ public sealed partial class ClassifyViewModel(AppServices services) : PageViewMo
 
     public override string Title => "智能分类";
 
-    public override string Description => "先用 embedding 生成向量并零样本分类；LLM 多模态标注和分类头将在后续接入。";
+    public override string Description => "用 embedding 零样本分类，或通过 v3-vision 调用多模态 LLM 标注；分类头在模型训练页管理。";
 
     [ObservableProperty]
     public partial string LibrarySummary { get; set; } = "尚未加载";
 
+    [ObservableProperty]
+    public partial string LlmKeyStatus { get; set; } = string.Empty;
+
     public override Task RefreshAsync()
     {
+        LlmKeyStatus = services.GetLlmApiKeyStatus();
         UpdateSummary();
         return Task.CompletedTask;
+    }
+
+    [RelayCommand]
+    private async Task RunLlmAsync()
+    {
+        await RunBusyAsync(async (cancellationToken, progress) =>
+        {
+            LlmRunResult result = await services.CreateLlmClassificationService()
+                .RunAsync(progress, cancellationToken);
+            UpdateSummary();
+            LlmKeyStatus = services.GetLlmApiKeyStatus();
+            string message =
+                $"LLM 完成：检查 {result.Considered} 条，缓存命中 {result.CacheHits}，API 处理 {result.ApiVideos}，" +
+                $"请求 {result.ApiRequests} 次，写入标签 {result.LabelsWritten}，失败 {result.Failed}，使用封面 {result.CoversUsed}。";
+            if (result.Errors.Count > 0)
+            {
+                message += " 首个错误：" + result.Errors[0];
+            }
+
+            StatusMessage = message;
+        });
     }
 
     [RelayCommand]

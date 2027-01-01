@@ -18,7 +18,7 @@ public sealed class MainViewModel : ViewModelBase
             ("类别管理", "类", new CategoriesViewModel(services)),
             ("智能分类", "分", new ClassifyViewModel(services)),
             ("相似视频", "似", new SimilarViewModel(services)),
-            ("模型训练", "训", new TrainingViewModel()),
+            ("模型训练", "训", new TrainingViewModel(services)),
             ("分析", "析", new AnalyticsViewModel(services)),
             ("设置", "设", new SettingsViewModel(services)),
         ];

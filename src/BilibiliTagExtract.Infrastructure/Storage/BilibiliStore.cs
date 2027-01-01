@@ -24,6 +24,24 @@ public sealed record StoredEmbedding(long VideoId, string ModelId, int Dimension
 
 public sealed record VideoLabelRow(long VideoId, string CategoryId, LabelOrigin Origin, double? Score, string? SourceRef);
 
+public sealed record TrainingExample(long VideoId, string CategoryId, string CategoryName, float[] Vector);
+
+public sealed record ModelArtifactRow(
+    long Id,
+    string Version,
+    string ArtifactPath,
+    string EmbeddingModelId,
+    string CategorySetHash,
+    string TrainedAt,
+    double Accuracy,
+    double MacroF1,
+    int SampleCount,
+    int CategoryCount,
+    string ArtifactHash,
+    string DatasetHash,
+    string? MetricsJson,
+    bool IsActive);
+
 /// <summary>
 /// SQLite-backed store for the V2 MVP. Each public method opens a short-lived connection;
 /// writes run in explicit transactions and never touch the V1 directory.
@@ -87,10 +105,28 @@ public sealed class BilibiliStore
             mark.Parameters.AddWithValue("$now", Now());
             mark.ExecuteNonQuery();
             transaction.Commit();
+            currentVersion = 1;
         }
-        else if (currentVersion > 1)
+
+        if (currentVersion < 2)
         {
-            throw new InvalidOperationException($"数据库模式版本 {currentVersion} 高于当前程序支持的版本 1。");
+            using SqliteTransaction transaction = connection.BeginTransaction();
+            using SqliteCommand migration = connection.CreateCommand();
+            migration.Transaction = transaction;
+            migration.CommandText = MigrationV2;
+            migration.ExecuteNonQuery();
+            using SqliteCommand mark = connection.CreateCommand();
+            mark.Transaction = transaction;
+            mark.CommandText = "INSERT INTO schema_migrations(version, applied_at) VALUES (2, $now);";
+            mark.Parameters.AddWithValue("$now", Now());
+            mark.ExecuteNonQuery();
+            transaction.Commit();
+            currentVersion = 2;
+        }
+
+        if (currentVersion > 2)
+        {
+            throw new InvalidOperationException($"数据库模式版本 {currentVersion} 高于当前程序支持的版本 2。");
         }
 
         SeedCategoriesIfEmpty(connection);
@@ -582,6 +618,157 @@ public sealed class BilibiliStore
         return result;
     }
 
+    public string? GetLlmCacheEntry(string cacheKey)
+    {
+        using SqliteConnection connection = OpenConnection();
+        using SqliteCommand command = connection.CreateCommand();
+        command.CommandText = "SELECT category_id FROM llm_cache WHERE cache_key = $key;";
+        command.Parameters.AddWithValue("$key", cacheKey);
+        return command.ExecuteScalar() as string;
+    }
+
+    public void UpsertLlmCache(string cacheKey, long videoId, string categoryId, string model, string promptHash)
+    {
+        using SqliteConnection connection = OpenConnection();
+        using SqliteCommand command = connection.CreateCommand();
+        command.CommandText =
+            "INSERT INTO llm_cache(cache_key, video_id, category_id, model, prompt_hash, created_at) " +
+            "VALUES ($key, $video, $category, $model, $promptHash, $now) " +
+            "ON CONFLICT(cache_key) DO UPDATE SET category_id = excluded.category_id, model = excluded.model, " +
+            "prompt_hash = excluded.prompt_hash, created_at = excluded.created_at;";
+        command.Parameters.AddWithValue("$key", cacheKey);
+        command.Parameters.AddWithValue("$video", videoId);
+        command.Parameters.AddWithValue("$category", categoryId);
+        command.Parameters.AddWithValue("$model", model);
+        command.Parameters.AddWithValue("$promptHash", promptHash);
+        command.Parameters.AddWithValue("$now", Now());
+        command.ExecuteNonQuery();
+    }
+
+    public int SetLlmLabel(long videoId, string categoryId, string sourceRef)
+    {
+        using SqliteConnection connection = OpenConnection();
+        using SqliteCommand command = connection.CreateCommand();
+        command.CommandText =
+            "INSERT INTO labels(video_id, category_id, origin, score, source_ref, updated_at) " +
+            "VALUES ($video, $category, 'llm', NULL, $sourceRef, $now) " +
+            "ON CONFLICT(video_id) DO UPDATE SET category_id = excluded.category_id, origin = 'llm', " +
+            "score = NULL, source_ref = excluded.source_ref, updated_at = excluded.updated_at " +
+            "WHERE labels.origin != 'manual';";
+        command.Parameters.AddWithValue("$video", videoId);
+        command.Parameters.AddWithValue("$category", categoryId);
+        command.Parameters.AddWithValue("$sourceRef", sourceRef);
+        command.Parameters.AddWithValue("$now", Now());
+        return command.ExecuteNonQuery();
+    }
+
+    public IReadOnlyList<TrainingExample> GetTrainingExamples(string embeddingModelId)
+    {
+        using SqliteConnection connection = OpenConnection();
+        using SqliteCommand command = connection.CreateCommand();
+        command.CommandText =
+            "SELECT v.id, l.category_id, c.name, e.vector FROM labels l " +
+            "JOIN videos v ON v.id = l.video_id " +
+            "JOIN categories c ON c.id = l.category_id " +
+            "JOIN embeddings e ON e.video_id = v.id AND e.model_id = $model " +
+            "WHERE l.origin IN ('manual', 'llm') AND c.archived_at IS NULL ORDER BY v.id;";
+        command.Parameters.AddWithValue("$model", embeddingModelId);
+        var result = new List<TrainingExample>();
+        using SqliteDataReader reader = command.ExecuteReader();
+        while (reader.Read())
+        {
+            result.Add(new TrainingExample(
+                reader.GetInt64(0),
+                reader.GetString(1),
+                reader.GetString(2),
+                VectorBlob.Deserialize((byte[])reader[3])));
+        }
+
+        return result;
+    }
+
+    public long AddModelArtifact(
+        string version,
+        string artifactPath,
+        string embeddingModelId,
+        string categorySetHash,
+        double accuracy,
+        double macroF1,
+        int sampleCount,
+        int categoryCount,
+        string artifactHash,
+        string datasetHash,
+        string metricsJson)
+    {
+        using SqliteConnection connection = OpenConnection();
+        using SqliteCommand command = connection.CreateCommand();
+        command.CommandText =
+            "INSERT INTO model_artifacts(version, artifact_path, embedding_model_id, category_set_hash, trained_at, " +
+            "accuracy, macro_f1, sample_count, category_count, artifact_hash, dataset_hash, metrics_json, active) " +
+            "VALUES ($version, $path, $model, $categoryHash, $now, $accuracy, $macro, $samples, $categories, " +
+            "$artifactHash, $datasetHash, $metrics, 0); SELECT last_insert_rowid();";
+        command.Parameters.AddWithValue("$version", version);
+        command.Parameters.AddWithValue("$path", artifactPath);
+        command.Parameters.AddWithValue("$model", embeddingModelId);
+        command.Parameters.AddWithValue("$categoryHash", categorySetHash);
+        command.Parameters.AddWithValue("$now", Now());
+        command.Parameters.AddWithValue("$accuracy", accuracy);
+        command.Parameters.AddWithValue("$macro", macroF1);
+        command.Parameters.AddWithValue("$samples", sampleCount);
+        command.Parameters.AddWithValue("$categories", categoryCount);
+        command.Parameters.AddWithValue("$artifactHash", artifactHash);
+        command.Parameters.AddWithValue("$datasetHash", datasetHash);
+        command.Parameters.AddWithValue("$metrics", metricsJson);
+        return Convert.ToInt64(command.ExecuteScalar(), CultureInfo.InvariantCulture);
+    }
+
+    public void SetActiveModelArtifact(long id)
+    {
+        using SqliteConnection connection = OpenConnection();
+        using SqliteTransaction transaction = connection.BeginTransaction();
+        using SqliteCommand clear = connection.CreateCommand();
+        clear.Transaction = transaction;
+        clear.CommandText = "UPDATE model_artifacts SET active = 0 WHERE active = 1;";
+        clear.ExecuteNonQuery();
+        using SqliteCommand activate = connection.CreateCommand();
+        activate.Transaction = transaction;
+        activate.CommandText = "UPDATE model_artifacts SET active = 1 WHERE id = $id;";
+        activate.Parameters.AddWithValue("$id", id);
+        activate.ExecuteNonQuery();
+        transaction.Commit();
+    }
+
+    public ModelArtifactRow? GetActiveModelArtifact()
+    {
+        using SqliteConnection connection = OpenConnection();
+        using SqliteCommand command = connection.CreateCommand();
+        command.CommandText =
+            "SELECT id, version, artifact_path, embedding_model_id, category_set_hash, trained_at, accuracy, macro_f1, " +
+            "sample_count, category_count, artifact_hash, dataset_hash, metrics_json, active " +
+            "FROM model_artifacts WHERE active = 1 ORDER BY trained_at DESC, id DESC LIMIT 1;";
+        using SqliteDataReader reader = command.ExecuteReader();
+        if (!reader.Read())
+        {
+            return null;
+        }
+
+        return new ModelArtifactRow(
+            reader.GetInt64(0),
+            reader.GetString(1),
+            reader.GetString(2),
+            reader.GetString(3),
+            reader.GetString(4),
+            reader.GetString(5),
+            reader.GetDouble(6),
+            reader.GetDouble(7),
+            reader.GetInt32(8),
+            reader.GetInt32(9),
+            reader.GetString(10),
+            reader.GetString(11),
+            reader.IsDBNull(12) ? null : reader.GetString(12),
+            reader.GetInt32(13) == 1);
+    }
+
     public LibraryStats GetStats(string modelId)
     {
         using SqliteConnection connection = OpenConnection();
@@ -838,5 +1025,32 @@ public sealed class BilibiliStore
         CREATE INDEX idx_embeddings_model ON embeddings(model_id);
         CREATE INDEX idx_labels_category ON labels(category_id);
         CREATE INDEX idx_videos_view_at ON videos(view_at DESC);
+        """;
+
+    private const string MigrationV2 = """
+        CREATE TABLE llm_cache(
+            cache_key TEXT PRIMARY KEY,
+            video_id INTEGER NOT NULL REFERENCES videos(id) ON DELETE CASCADE,
+            category_id TEXT NOT NULL REFERENCES categories(id),
+            model TEXT NOT NULL,
+            prompt_hash TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE TABLE model_artifacts(
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            version TEXT NOT NULL UNIQUE,
+            artifact_path TEXT NOT NULL,
+            embedding_model_id TEXT NOT NULL,
+            category_set_hash TEXT NOT NULL,
+            trained_at TEXT NOT NULL,
+            accuracy REAL NOT NULL,
+            macro_f1 REAL NOT NULL,
+            sample_count INTEGER NOT NULL,
+            category_count INTEGER NOT NULL,
+            artifact_hash TEXT NOT NULL,
+            dataset_hash TEXT NOT NULL,
+            metrics_json TEXT NULL,
+            active INTEGER NOT NULL DEFAULT 0
+        );
         """;
 }

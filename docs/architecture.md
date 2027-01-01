@@ -1,7 +1,7 @@
 # 架构说明
 
 状态：设计基线。日期：2027-01-01。
-适用范围：V2 的核心分类、类别、向量检索、LLM 标注与训练功能。当前已落地 SQLite、V1 导入、类别编辑、ONNX embedding、零样本与相似检索；实际表结构与设计差异见 [实现状态](implementation-status.md)。LLM 与训练仍是设计。
+适用范围：V2 的核心分类、类别、向量检索、LLM 标注与训练功能。当前核心流程均已有实现；实际表结构、已知差异与限制见 [实现状态](implementation-status.md)。
 
 ## 1. 目标与边界
 
@@ -140,7 +140,7 @@ flowchart LR
     N -.不调用.-> L[LLM]
 ```
 
-### 4.5 LLM 多模态标注（尚未实现）
+### 4.5 LLM 多模态标注
 
 LLM 通道读取 V2 的 `v3-vision` 提示词，详情见 [prompt-v3-vision.md](prompt-v3-vision.md)。默认服务为 DeepSeek：
 
@@ -162,7 +162,7 @@ LLM 通道读取 V2 的 `v3-vision` 提示词，详情见 [prompt-v3-vision.md](
 
 默认不启用 Files API，也不把 B 站 URL 直接交给模型服务下载：前者增加跨请求状态，后者受外链访问和防盗链影响。若以后需要节省重复上传带宽，可在 `Infrastructure/Llm` 中增加可替换的封面提供者，不改变提示词契约。
 
-批次处理初始为一个请求包含多条视频，批次大小是配置项（建议起点为 5），每条图文配对清楚。接入前必须用验证集比较 1、5、10 条的配对正确率、输出解析失败率、延迟与费用；如果多图批次降低可靠性，默认值退回一条视频一次请求。这个比较是待做的校准，不是已得到的结果。
+当前实现批次大小可配置（1–20，默认 5），每条图文配对清楚；批次失败时二分拆批重试到单条。当前按批顺序发送，没有并发或退避，真实模型上的批次对比仍是待做验证。
 
 响应处理：
 
@@ -171,9 +171,9 @@ LLM 通道读取 V2 的 `v3-vision` 提示词，详情见 [prompt-v3-vision.md](
 - 每个请求记录模型、提示词哈希、类别集合哈希、批次输入哈希、是否使用封面、重试次数和用量信息，不记录 API Key；
 - LLM 返回的类别默认保存为暂定标签（`origin=llm`），供人工复核与训练使用，不伪装成人工标签。
 
-### 4.6 训练分类头（尚未实现）
+### 4.6 训练分类头
 
-embedding 模型保持冻结。分类头以视频向量为输入，输出各类别的概率；首轮采用带正则化的多项逻辑回归，具体 ML.NET 训练器在实现时通过小型基线比较后确定。训练与激活流程如下：
+embedding 模型保持冻结。分类头以视频向量为输入；当前实现使用 ML.NET `SdcaMaximumEntropy` 多项逻辑分类头，只支持 512 维 BGE 向量，测试集报告准确率与宏平均 F1。训练与激活流程如下：
 
 ```mermaid
 flowchart LR
@@ -196,7 +196,7 @@ flowchart LR
 
 计划采用 SQLite WAL 模式、外键、参数化语句和显式事务。模式变更通过版本化迁移执行，不在启动时静默改表。
 
-以下是设计目标表；当前实际模式版本 1 只包含 `schema_migrations`、`categories`、`videos`、`video_tags`、`embeddings`、`labels`、`settings`，其中 `labels` 保存所有来源的有效标签。实际列以 `BilibiliStore.SchemaV1` 为准，差异见 [实现状态](implementation-status.md)。以下列出目标表与尚未实现的扩展：
+以下是设计目标表；当前实际模式版本 2 包含 `schema_migrations`、`categories`、`videos`、`video_tags`、`embeddings`、`labels`、`settings`、`llm_cache`、`model_artifacts`，其中 `labels` 保存所有来源的有效标签。`predictions`、`runs`、`category_versions` 仍是设计扩展。实际列以 `BilibiliStore.SchemaV1` 与 `MigrationV2` 为准，差异见 [实现状态](implementation-status.md)。
 
 | 表 | 作用 | 关键字段 |
 | --- | --- | --- |

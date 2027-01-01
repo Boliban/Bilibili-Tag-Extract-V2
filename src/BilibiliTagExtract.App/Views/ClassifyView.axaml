@@ -39,7 +39,7 @@
               </Grid>
               <Grid ColumnDefinitions="86,*">
                 <TextBlock Classes="caption" Text="输出" />
-                <TextBlock Grid.Column="1" FontSize="12.5" TextWrapping="Wrap" Text="类别、相似度、校准后置信度" />
+                <TextBlock Grid.Column="1" FontSize="12.5" TextWrapping="Wrap" Text="类别、原始余弦相似度" />
               </Grid>
             </StackPanel>
           </Border>
@@ -86,8 +86,9 @@
 
           <Button Classes="primary"
                   Content="调用 LLM 标注"
-                  IsEnabled="False"
+                  Command="{Binding RunLlmCommand}"
                   HorizontalAlignment="Left" />
+          <TextBlock Classes="caption" Text="{Binding LlmKeyStatus}" />
         </StackPanel>
       </Border>
     </Grid>
@@ -110,6 +111,6 @@
     </Border>
 
     <TextBlock Classes="caption"
-               Text="零样本分类已接入。它需要 BGE-small-zh-v1.5 的 ONNX 模型文件，模型目录可在设置中填写；LLM 客户端尚未接入，因此右侧按钮保持禁用。" />
+               Text="零样本与 LLM 通道均已接入。embedding 模型目录和 LLM 接口配置在“设置”页填写；LLM 首次运行会把标题、分区、标签与可用封面发送到配置的服务地址。" />
   </StackPanel>
 </UserControl>

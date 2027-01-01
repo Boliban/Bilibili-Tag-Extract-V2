@@ -30,6 +30,7 @@ public sealed partial class OverviewViewModel(AppServices services) : PageViewMo
         VideoCount = stats.VideoCount;
         CategoryCount = stats.CategoryCount;
         VectorCount = stats.EmbeddedCount;
+        LlmStatus = services.HasLlmKey ? "已配置" : "需密钥";
         return Task.CompletedTask;
     }
 }

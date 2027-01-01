@@ -53,7 +53,7 @@
             </Border>
           </Grid>
           <TextBlock Classes="metric" Text="{Binding LlmStatus}" />
-          <TextBlock Classes="caption" Text="v3-vision 通道尚未接入" />
+          <TextBlock Classes="caption" Text="v3-vision 通道" />
         </StackPanel>
       </Border>
     </Grid>
@@ -64,7 +64,7 @@
           <TextBlock Classes="eyebrow" Text="WORKFLOW" />
           <TextBlock Classes="section" Text="从导入到可用的分类" />
           <TextBlock Classes="body"
-                     Text="先把已有数据放进本地库，再确定类别和标签来源。导入、类别管理与零样本分类现在可以直接使用。" />
+                     Text="先把已有数据放进本地库，再确定类别和标签来源。导入、类别管理、零样本、LLM 与分类头训练均已接入。" />
 
           <Border Classes="soft">
             <Grid ColumnDefinitions="Auto,*">
@@ -91,7 +91,7 @@
               <TextBlock Text="03" Foreground="{StaticResource AccentBrush}" FontWeight="Bold" FontSize="12" Margin="0,2,14,0" />
               <StackPanel Grid.Column="1" Spacing="3">
                 <TextBlock Text="选择分类方式" FontWeight="SemiBold" FontSize="13.5" />
-                <TextBlock Classes="caption" Text="零样本 embedding 已接入；LLM 多模态标注和轻量分类头将在后续接入。" />
+                <TextBlock Classes="caption" Text="零样本、LLM 多模态与 ML.NET 分类头均已有实现路径。" />
               </StackPanel>
             </Grid>
           </Border>
@@ -104,7 +104,7 @@
         <StackPanel Spacing="13">
           <TextBlock Classes="eyebrow" Text="PIPELINE" />
           <TextBlock Classes="section" Text="分类与检索路径" />
-          <TextBlock Classes="body" Text="有效的零样本与相似检索已经可用；LLM 与分类头尚待接入。" />
+          <TextBlock Classes="body" Text="四种方式均已接入；有效标签保留来源，自动预测不覆盖人工或 LLM 标签。" />
 
           <Border Classes="soft" Padding="13,10">
             <Grid ColumnDefinitions="Auto,*,Auto">
@@ -124,7 +124,7 @@
                 <TextBlock Text="LLM 多模态标注" FontWeight="SemiBold" FontSize="13" />
                 <TextBlock Text="v3-vision · 标题 + 封面" Classes="caption" />
               </StackPanel>
-              <TextBlock Grid.Column="2" Classes="status" Text="待接入" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="2" Classes="status" Foreground="{StaticResource AccentBrush}" Text="可用" VerticalAlignment="Center" />
             </Grid>
           </Border>
 
@@ -146,7 +146,7 @@
                 <TextBlock Text="训练分类头" FontWeight="SemiBold" FontSize="13" />
                 <TextBlock Text="LLM / 人工标签" Classes="caption" />
               </StackPanel>
-              <TextBlock Grid.Column="2" Classes="status" Text="待接入" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="2" Classes="status" Foreground="{StaticResource AccentBrush}" Text="可用" VerticalAlignment="Center" />
             </Grid>
           </Border>
         </StackPanel>

@@ -1,7 +1,9 @@
 using BilibiliTagExtract.Infrastructure.Classification;
 using BilibiliTagExtract.Infrastructure.Embeddings;
+using BilibiliTagExtract.Infrastructure.Llm;
 using BilibiliTagExtract.Infrastructure.Retrieval;
 using BilibiliTagExtract.Infrastructure.Storage;
+using BilibiliTagExtract.Infrastructure.Training;
 
 namespace BilibiliTagExtract.App.Services;
 
@@ -9,17 +11,42 @@ namespace BilibiliTagExtract.App.Services;
 public sealed class AppServices
 {
     public const string EmbeddingModelSettingKey = "embedding.model_dir";
+    public const string LlmBaseUrlSettingKey = "llm.base_url";
+    public const string LlmModelSettingKey = "llm.model";
+    public const string LlmBatchSizeSettingKey = "llm.batch_size";
+    public const string LlmExtraPromptSettingKey = "llm.extra_prompt";
+    public const string DefaultLlmBaseUrl = "https://api.deepseek.com";
+    public const string DefaultLlmModel = "deepseek-flash";
+    public const int DefaultLlmBatchSize = 5;
 
     public AppServices(string? dataDirectory = null)
     {
         Store = new BilibiliStore(dataDirectory ?? AppPaths.GetDataDirectory());
         Store.Initialize();
         VectorSearch = new VectorSearchService(Store);
+        Http = new HttpClient(new SocketsHttpHandler
+        {
+            MaxConnectionsPerServer = 8,
+            MaxAutomaticRedirections = 5,
+            PooledConnectionLifetime = TimeSpan.FromMinutes(5),
+            ConnectTimeout = TimeSpan.FromSeconds(15),
+        })
+        {
+            Timeout = TimeSpan.FromSeconds(180),
+        };
+        Training = new TrainingService(Store, Path.Combine(Store.DataDirectory, "models"));
     }
 
     public BilibiliStore Store { get; }
 
     public VectorSearchService VectorSearch { get; }
+
+    public TrainingService Training { get; }
+
+    public HttpClient Http { get; }
+
+    /// <summary>Session-only API key. It is never written to SQLite or logs.</summary>
+    public string? SessionLlmApiKey { get; set; }
 
     public string? ResolveEmbeddingModelDirectory() =>
         EmbeddingModelLocator.Resolve(Store.GetSetting(EmbeddingModelSettingKey));
@@ -58,4 +85,44 @@ public sealed class AppServices
     }
 
     public ZeroShotService CreateZeroShotService(OnnxEmbeddingService embedding) => new(Store, embedding);
+
+    public string ResolveLlmApiKey()
+    {
+        if (!string.IsNullOrWhiteSpace(SessionLlmApiKey))
+        {
+            return SessionLlmApiKey.Trim();
+        }
+
+        return Environment.GetEnvironmentVariable("DEEPSEEK_API_KEY")?.Trim() ?? string.Empty;
+    }
+
+    public bool HasLlmKey => !string.IsNullOrWhiteSpace(ResolveLlmApiKey());
+
+    public string GetLlmApiKeyStatus() =>
+        !string.IsNullOrWhiteSpace(SessionLlmApiKey)
+            ? "使用本次会话输入的密钥（不会保存到数据库）"
+            : string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("DEEPSEEK_API_KEY"))
+                ? "未配置 API Key"
+                : "检测到环境变量 DEEPSEEK_API_KEY";
+
+    public LlmRunOptions GetLlmOptions()
+    {
+        string batchRaw = Store.GetSetting(LlmBatchSizeSettingKey) ?? string.Empty;
+        int batchSize = int.TryParse(batchRaw, out int parsed) ? Math.Clamp(parsed, 1, 20) : DefaultLlmBatchSize;
+        return new LlmRunOptions(
+            Store.GetSetting(LlmBaseUrlSettingKey) ?? DefaultLlmBaseUrl,
+            Store.GetSetting(LlmModelSettingKey) ?? DefaultLlmModel,
+            ResolveLlmApiKey(),
+            batchSize,
+            Store.GetSetting(LlmExtraPromptSettingKey) ?? string.Empty);
+    }
+
+    public LlmClassificationService CreateLlmClassificationService()
+    {
+        return new LlmClassificationService(
+            Store,
+            new OpenAiCompatibleLlmClient(Http),
+            new CoverImageProvider(Http),
+            GetLlmOptions());
+    }
 }

@@ -90,7 +90,7 @@
                          FontSize="12"
                          FontWeight="SemiBold" />
             </StackPanel>
-            <TextBlock Text="导入、SQLite、零样本分类和向量检索已接入；LLM 与训练待接入。"
+            <TextBlock Text="导入、SQLite、零样本、LLM 与 ML.NET 分类头均已接入。"
                        Foreground="{StaticResource SidebarMutedBrush}"
                        FontSize="11.5"
                        TextWrapping="Wrap"
@@ -114,7 +114,7 @@
                   Padding="12,6"
                   VerticalAlignment="Top"
                   Margin="24,6,0,0">
-            <TextBlock Text="v0.2 · 本地运行"
+            <TextBlock Text="v0.3 · 核心 MVP"
                        Foreground="{StaticResource AmberBrush}"
                        FontSize="11.5"
                        FontWeight="SemiBold" />

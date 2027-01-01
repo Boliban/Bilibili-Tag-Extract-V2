@@ -2,7 +2,7 @@
 
 哔哩哔哩观看历史的本地分类桌面程序。V2 从 V1 的命令行流程改为图形界面，支持用户自定义类别，并围绕三类能力设计：预训练 embedding 分类、相似视频向量检索，以及用 LLM 标注结果训练分类头。
 
-> **当前状态：v0.2 本地分类基础功能。** 已接入 SQLite、V1 合并 JSON 导入、类别新增与编辑、BGE-small-zh-v1.5 ONNX 向量、零样本分类、相似视频检索、原生分布分析和模型目录设置。`v3-vision` LLM 标注与 ML.NET 分类头训练尚未接入，对应按钮和页面仍标明“待接入”或禁用。
+> **当前状态：v0.3 核心 MVP。** 已接入 SQLite、V1 合并 JSON 导入、类别新增与编辑、BGE-small-zh-v1.5 ONNX 向量、零样本分类、相似视频检索、`v3-vision` 多模态 LLM 标注、ML.NET 线性分类头训练与应用、原生分布分析和模型/接口设置。LLM HTTP 客户端使用模拟 HTTP 响应与本地图片处理测试验证；没有使用真实 API Key 发起付费调用，也没有测量真实 LLM 标注准确率。
 
 ![当前界面：总览页，使用合成数据运行零样本分类后的状态](docs/images/ui-overview.png)
 
@@ -16,11 +16,11 @@
 | --- | --- | --- |
 | 运行时与语言 | .NET 10、C# | 已使用 |
 | 桌面界面 | Avalonia 12.2.2、Fluent2 主题、CommunityToolkit.Mvvm 8.4.2 | 已使用 |
-| 测试 | xUnit v3 4.0.4、Microsoft.Testing.Platform | 20 个测试；其中真实 ONNX 验证需显式提供模型目录 |
+| 测试 | xUnit v3 4.0.4、Microsoft.Testing.Platform | 34 个测试；其中真实 ONNX 验证需显式提供模型目录 |
 | 本地存储 | SQLite，通过 `Microsoft.Data.Sqlite` 访问 | 已接入；模式版本 1，WAL |
 | 文本 embedding | ONNX Runtime 1.32.0、`Microsoft.ML.Tokenizers` 3.0.0；BGE-small-zh-v1.5 | 已接入真实模型推理；模型权重不随仓库分发 |
-| 分类头训练 | ML.NET 6.0.0，冻结 embedding，训练轻量多分类头 | 依赖已引用，训练尚未接入 |
-| LLM | 兼容 OpenAI 对话补全的多模态接口；DeepSeek 默认模型 `deepseek-flash`，使用 V2 专用 `v3-vision` 提示词 | 未接入 |
+| 分类头训练 | ML.NET 6.0.0，冻结 embedding，训练轻量多分类头 | 已接入训练、测试集指标、模型保存与应用当前模型；只支持 512 维 BGE 向量 |
+| LLM | 兼容 OpenAI 对话补全的多模态接口；DeepSeek 默认模型 `deepseek-flash`，使用 V2 专用 `v3-vision` 提示词 | 客户端、封面缩放转 base64、批次回退、缓存与标签入库已实现；默认测试不调用真实 API |
 | 可视化 | 原生进度条展示类别、来源与月份分布 | 已用于分析页；未引入图表库 |
 
 选择理由与替代方案见 [架构说明](docs/architecture.md) 和 [决策记录](docs/decisions/index.md)。
@@ -29,10 +29,10 @@
 
 - **类别由用户维护**：类别有稳定 ID、名称、描述、颜色和排序。名称与描述作为零样本分类的类别语义来源。系统兜底类别“其他”使用固定 ID `system-other`，不能改名或归档。
 - **向量只生成一次，后续复用**：视频向量由标题、分区和标签生成，不包含封面。embedding 模型和文本内容不变时，不重复计算；调整类别或重新训练分类头时，复用已有向量。
-- **零样本与训练分类头分开评估**：零样本通过视频向量和类别描述向量的相似度分类；后续训练分类头只使用 LLM 暂定标签和人工标签，不把模型自己的预测当作训练标签。
+- **零样本与训练分类头分开评估**：零样本通过视频向量和类别描述向量的相似度分类；分类头只使用 LLM 暂定标签和人工标签，不把模型自己的预测当作训练标签。零样本不会覆盖 LLM 或人工标签。
 - **相似视频检索不调用 LLM**：直接比较已保存的向量做精确余弦检索，按邻居标签生成归类建议。已实现精确检索与人工采用最相似邻居类别；自动阈值、ANN 与后续优化尚未实现。
 - **LLM 同时使用标题和封面**：V2 的 `v3-vision` 保留 V1 v3 的数组输出格式和判定规则，删除“标题刻意不提供”的限制，并加入封面。封面缩放后以 base64 data URL 发送；缺少封面或模型不支持图像时，记录实际输入模态。
-- **结果保留来源**：`labels` 表保存有效标签及来源；零样本不会覆盖人工或 LLM 标签。代码已预留 LLM、分类头、相似检索来源，训练过滤规则待训练功能接入时使用。
+- **结果保留来源**：`labels` 表保存有效标签及来源；人工标签不会被自动方法覆盖，LLM 可以覆盖零样本或旧 LLM 标签，分类头只替换自动标签。训练只读取 `manual` 与 `llm`。
 - **性能以测量为准**：设计上采用缓存、批处理、受限并发、SIMD 精确检索和后台任务。仓库目前没有吞吐或延迟的实测数据；性能目标与测试方案见 [性能说明](docs/performance.md)。
 
 ## 环境与运行
@@ -40,7 +40,7 @@
 要求：
 
 - Windows 10/11、Linux 或 macOS 上可用的 .NET 10 SDK。仓库通过 [global.json](global.json) 固定到 10.0.401，并允许向前滚动到同一主版本的更高 SDK 功能带。
-- 首次还原依赖时需要访问 NuGet。零样本需要准备 BGE-small-zh-v1.5 的 ONNX 模型目录（见下）；LLM 尚未接入，当前不会发起模型 API 请求。
+- 首次还原依赖时需要访问 NuGet。零样本需要准备 BGE-small-zh-v1.5 的 ONNX 模型目录（见下）；LLM 标注需要用户自己的 API Key，并会把标题、分区、标签和可用封面发送到配置的服务地址。
 
 在仓库根目录执行：
 
@@ -66,7 +66,13 @@ dotnet test BilibiliTagExtractV2.slnx
 
 默认目录是 `<本地应用数据>/BilibiliTagExtractV2/models/bge-small-zh-v1.5`。也可以启动后到“设置 → 模型目录”选择文件夹并保存，或设置环境变量 `BILITAGE_V2_EMBEDDING_MODEL_DIR`。当前实现只支持 BGE-small-zh-v1.5 的 BERT/CLS 池化输出；模型卡标注 MIT，但 ONNX 转换文件与分词器文件的实际许可需要自行核对。
 
-本次开发用合成数据验证了真实模型的零样本推理。合成数据与模型文件都没有提交；后续需要 API Key 的 LLM 测试不由默认测试套件执行。
+本次开发用合成数据验证了真实模型的零样本推理。合成数据与模型文件都没有提交。
+
+### 配置 LLM
+
+默认接口为 `https://api.deepseek.com/chat/completions`，默认模型 `deepseek-flash`。在启动应用前设置环境变量 `DEEPSEEK_API_KEY`，或在应用“设置 → 多模态接口”中填写会话密钥（仅在本次运行内有效，不写入 SQLite）。同一页还可以修改 Base URL、模型、每请求条数（1–20，默认 5）和附加要求。
+
+调用时应用会向该接口发送标题、分区、标签、类别列表和可用封面（最长边约 512 px 的 JPEG，base64 data URL）。缺少封面的视频仍可分类并明确标记封面未提供。默认测试套件不会调用真实 LLM；本仓库使用模拟 HTTP 响应验证了请求体、认证头、空响应处理和响应解析，但没有用真实密钥做准确性或费用验证。
 
 ## 仓库结构
 
@@ -74,16 +80,15 @@ dotnet test BilibiliTagExtractV2.slnx
 .
 ├─ src/
 │  ├─ BilibiliTagExtract.Core/            领域模型、纯算法与接口
-│  ├─ BilibiliTagExtract.Infrastructure/  SQLite、导入、ONNX、检索；LLM 与训练待接入
+│  ├─ BilibiliTagExtract.Infrastructure/  SQLite、导入、ONNX、检索、LLM 客户端与 ML.NET 训练
 │  └─ BilibiliTagExtract.App/             Avalonia 视图、视图模型与资源
 ├─ tests/
 │  └─ BilibiliTagExtract.Tests/           单元测试
 ├─ docs/                                  架构、ADR、开发与安全文档
-├─ prompts/                               版本化提示词文件（待接入）
 └─ .github/workflows/ci.yml               GitHub Actions 构建与测试
 ```
 
-`prompts/` 当前尚未创建；V2 的提示词契约先记录在 [v3-vision 设计文档](docs/prompt-v3-vision.md) 中，接入运行时再落到独立文件并纳入版本管理。
+当前 `v3-vision` 提示词由 `src/BilibiliTagExtract.Core/Llm/V3VisionPrompt.cs` 构造，版本号为 `v3-vision.1`；契约与变更规则见 [v3-vision 设计文档](docs/prompt-v3-vision.md)。把提示词迁移到独立 `prompts/` 文件仍是后续重构项，修改正文时必须同步提升版本并失效缓存。
 
 ## 文档入口
 
@@ -110,5 +115,6 @@ dotnet test BilibiliTagExtractV2.slnx
 
 - 本仓库尚未声明开源许可证。在许可证确定前，默认保留全部权利；第三方依赖与模型仍有各自的许可证。
 - 不包含真实观看历史、封面缓存、模型权重、API Key 或 Cookie。演示或测试数据使用合成夹具。
-- 实际模型效果、LLM 标注准确率、吞吐和延迟尚未测量，文档中不写推测性的“已提升”结论。
+- 实际模型效果、LLM 标注准确率、吞吐和延迟尚未测量；合成数据上分类头的 100% 测试集指标只说明小样本流程可运行，不代表真实效果。文档中不写推测性的“已提升”结论。
+- 分类头目前只支持 512 维 BGE-small-zh-v1.5 向量，验证集尚未用于超参数选择或概率校准；没有混淆矩阵、过期模型自动标记或归档按钮。
 - 打包、安装器、自动更新和遥测不在本阶段范围内。
