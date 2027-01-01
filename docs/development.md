@@ -55,6 +55,7 @@ CI 使用普通 GitHub runner 的 `dotnet test`，不要为了让本地受限环
 - 真实模型冒烟：仅设置 `BILITAGE_TEST_MODEL_DIR` 时执行 BGE ONNX 推理。
 - LLM：v3-vision 提示词/解析/缓存键、批次与拆批回退、模拟 HTTP 的请求体与空响应处理、封面缩放。
 - 训练：人工/LLM 标签筛选、ML.NET 训练、测试集指标、模型产物与应用自动标签。
+- 界面数据：视频分页、封面/标签查询、PCA 向量地图投影与类别着色。
 
 ## 3. 依赖管理
 

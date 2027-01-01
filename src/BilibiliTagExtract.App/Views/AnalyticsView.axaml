@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:BilibiliTagExtract.App.ViewModels"
+             xmlns:views="using:BilibiliTagExtract.App.Views"
              x:Class="BilibiliTagExtract.App.Views.AnalyticsView"
              x:DataType="vm:AnalyticsViewModel">
   <StackPanel Spacing="16">
@@ -34,6 +35,8 @@
         </StackPanel>
       </Border>
     </Grid>
+
+    <views:VectorMapPanel DataContext="{Binding Map}" IsVisible="{Binding IsMapVisible}" />
 
     <Grid ColumnDefinitions="*,*">
       <Border Classes="card" Margin="0,0,12,0">

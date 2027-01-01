@@ -25,6 +25,37 @@
       </StackPanel>
     </Border>
 
+    <Border Classes="card">
+      <StackPanel Spacing="10">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Classes="eyebrow" Text="APPEARANCE" VerticalAlignment="Center" />
+          <Border Grid.Column="1" Classes="pill"><TextBlock Classes="pillText" Text="界面设置" /></Border>
+        </Grid>
+        <TextBlock Classes="section" Text="视频库与向量地图" />
+        <TextBlock Classes="body"
+                   Text="控制视频库的默认布局和向量地图是否显示；视频库页顶部仍可直接切换大图标与小图标。" />
+        <CheckBox IsChecked="{Binding UseSmallVideoList}"
+                  Content="视频库默认使用小图标列表（关闭时使用大图标卡片）" />
+        <CheckBox IsChecked="{Binding ShowVectorMap}"
+                  Content="在智能分类和分析页显示视频向量地图" />
+        <Grid ColumnDefinitions="Auto,*">
+          <TextBlock Text="向量地图最多点数（100–5000）"
+                     FontSize="12.5"
+                     VerticalAlignment="Center" />
+          <TextBox Grid.Column="1"
+                   Text="{Binding VectorMapMaxPoints}"
+                   Margin="12,0,0,0"
+                   HorizontalAlignment="Left"
+                   Width="160" />
+        </Grid>
+        <Button Classes="primary"
+                Content="保存界面设置"
+                Command="{Binding SaveUiSettingsCommand}"
+                HorizontalAlignment="Left" />
+        <TextBlock Classes="caption" Text="改动保存后，返回对应页面时生效。PCA 只用于显示向量分布，不参与分类、相似检索或训练。" />
+      </StackPanel>
+    </Border>
+
     <Grid ColumnDefinitions="*,*">
       <Border Classes="card" Margin="0,0,13,0">
         <StackPanel Spacing="12">
@@ -133,7 +164,7 @@
           <Border Grid.Row="1" Grid.Column="2" Classes="soft">
             <StackPanel Spacing="4">
               <TextBlock Classes="caption" Text="可视化" />
-              <TextBlock Text="原生进度条 · 分析页" FontWeight="SemiBold" FontSize="13" />
+              <TextBlock Text="原生进度条 + PCA 向量地图" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap" />
             </StackPanel>
           </Border>
         </Grid>

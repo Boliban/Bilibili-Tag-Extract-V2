@@ -22,61 +22,226 @@
       </Grid>
     </Border>
 
-    <TextBlock Classes="caption" Text="{Binding ListSummary}" />
+    <Grid ColumnDefinitions="*,Auto">
+      <TextBlock Classes="caption"
+                 Text="{Binding ListSummary}"
+                 VerticalAlignment="Center" />
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+        <Button Classes="ghost"
+                Classes.active="{Binding IsCardsView}"
+                Content="大图标"
+                Command="{Binding ShowCardsCommand}"
+                Padding="12,6" />
+        <Button Classes="ghost"
+                Classes.active="{Binding IsListView}"
+                Content="小图标"
+                Command="{Binding ShowListCommand}"
+                Padding="12,6" />
+      </StackPanel>
+    </Grid>
 
-    <Border Classes="card" Padding="0" ClipToBounds="True" IsVisible="{Binding HasVideos}">
-      <Grid RowDefinitions="Auto,*">
-        <Border Background="{StaticResource SoftBrush}"
-                BorderBrush="{StaticResource LineBrush}"
-                BorderThickness="0,0,0,1"
-                Padding="22,13">
-          <Grid ColumnDefinitions="2.4*,1.15*,1.15*,0.95*,1*">
-            <TextBlock Text="视频" Classes="caption" />
-            <TextBlock Grid.Column="1" Text="分区" Classes="caption" />
-            <TextBlock Grid.Column="2" Text="类别" Classes="caption" />
-            <TextBlock Grid.Column="3" Text="来源" Classes="caption" />
-            <TextBlock Grid.Column="4" Text="观看时间" Classes="caption" />
-          </Grid>
-        </Border>
+    <StackPanel IsVisible="{Binding HasVideos}">
+      <ItemsControl ItemsSource="{Binding Rows}" IsVisible="{Binding IsCardsView}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <WrapPanel Orientation="Horizontal" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:VideoListItem">
+            <Border Classes="card"
+                    Width="300"
+                    Padding="0"
+                    Margin="0,0,14,14"
+                    ClipToBounds="True">
+              <StackPanel>
+                <Border Height="156"
+                        Background="{StaticResource SoftBrush}"
+                        ClipToBounds="True">
+                  <Grid>
+                    <StackPanel IsVisible="{Binding NoCover}"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center">
+                      <TextBlock Text="无封面"
+                                 Classes="caption"
+                                 HorizontalAlignment="Center" />
+                    </StackPanel>
+                    <Image Source="{Binding Cover}"
+                           Stretch="UniformToFill"
+                           IsVisible="{Binding HasCover}" />
+                    <Border HorizontalAlignment="Right"
+                            VerticalAlignment="Top"
+                            Margin="8"
+                            Padding="7,3"
+                            CornerRadius="8"
+                            Background="#B3101917">
+                      <TextBlock Text="{Binding Bvid}"
+                                 Foreground="White"
+                                 FontSize="10.5" />
+                    </Border>
+                  </Grid>
+                </Border>
 
-        <ItemsControl Grid.Row="1" ItemsSource="{Binding Rows}">
+                <StackPanel Margin="14" Spacing="8">
+                  <TextBlock Text="{Binding Title}"
+                             FontSize="13.5"
+                             FontWeight="SemiBold"
+                             Foreground="{StaticResource InkBrush}"
+                             TextWrapping="Wrap"
+                             MaxLines="2"
+                             TextTrimming="CharacterEllipsis"
+                             MinHeight="37" />
+
+                  <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasTags}">
+                    <ItemsControl ItemsSource="{Binding TagChips}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <StackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:TagChipItem">
+                          <Border Classes="tag" Margin="0,0,5,0">
+                            <TextBlock Text="{Binding Text}"
+                                       FontSize="11"
+                                       MaxWidth="82"
+                                       TextTrimming="CharacterEllipsis" />
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{Binding MoreTagsText}"
+                               Classes="caption"
+                               VerticalAlignment="Center" />
+                  </StackPanel>
+                  <TextBlock Text="无标签"
+                             Classes="caption"
+                             IsVisible="{Binding NoTags}" />
+
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding Partition}"
+                               Classes="caption"
+                               VerticalAlignment="Center" />
+                    <Border Grid.Column="1"
+                            Classes="pill"
+                            Padding="8,3">
+                      <TextBlock Classes="pillText"
+                                 Text="{Binding Category}"
+                                 MaxWidth="120"
+                                 TextTrimming="CharacterEllipsis" />
+                    </Border>
+                  </Grid>
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding Source}" Classes="caption" />
+                    <TextBlock Grid.Column="1" Text="{Binding WatchedAt}" Classes="caption" />
+                  </Grid>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <Border Classes="card"
+              Padding="0"
+              ClipToBounds="True"
+              IsVisible="{Binding IsListView}">
+        <ItemsControl ItemsSource="{Binding Rows}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:VideoListItem">
-              <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="22,11">
-                <Grid ColumnDefinitions="2.4*,1.15*,1.15*,0.95*,1*">
-                  <StackPanel Spacing="2" Margin="0,0,12,0">
+              <Border BorderBrush="{StaticResource LineBrush}"
+                      BorderThickness="0,0,0,1"
+                      Padding="16,10">
+                <Grid ColumnDefinitions="96,*,140">
+                  <Border Grid.Column="0"
+                          Width="96"
+                          Height="54"
+                          CornerRadius="8"
+                          Background="{StaticResource SoftBrush}"
+                          ClipToBounds="True"
+                          VerticalAlignment="Center">
+                    <Grid>
+                      <TextBlock Text="无封面"
+                                 Classes="caption"
+                                 FontSize="10"
+                                 IsVisible="{Binding NoCover}"
+                                 HorizontalAlignment="Center"
+                                 VerticalAlignment="Center" />
+                      <Image Source="{Binding Cover}"
+                             Stretch="UniformToFill"
+                             IsVisible="{Binding HasCover}" />
+                    </Grid>
+                  </Border>
+
+                  <StackPanel Grid.Column="1"
+                              Margin="12,0,12,0"
+                              VerticalAlignment="Center"
+                              Spacing="5">
                     <TextBlock Text="{Binding Title}"
                                FontSize="13"
                                FontWeight="SemiBold"
                                TextTrimming="CharacterEllipsis" />
-                    <TextBlock Text="{Binding Bvid}" Classes="caption" />
+                    <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasTags}">
+                      <ItemsControl ItemsSource="{Binding TagChips}">
+                        <ItemsControl.ItemsPanel>
+                          <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" />
+                          </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:TagChipItem">
+                            <Border Classes="tag" Margin="0,0,5,0">
+                              <TextBlock Text="{Binding Text}"
+                                         FontSize="10.5"
+                                         MaxWidth="72"
+                                         TextTrimming="CharacterEllipsis" />
+                            </Border>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <TextBlock Text="{Binding MoreTagsText}"
+                                 Classes="caption"
+                                 VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock Text="无标签" Classes="caption" IsVisible="{Binding NoTags}" />
                   </StackPanel>
-                  <TextBlock Grid.Column="1"
-                             Text="{Binding Partition}"
-                             FontSize="12.5"
-                             TextWrapping="Wrap"
-                             VerticalAlignment="Center"
-                             Margin="0,0,10,0" />
-                  <TextBlock Grid.Column="2"
-                             Text="{Binding Category}"
-                             FontSize="12.5"
-                             Foreground="{StaticResource AccentBrush}"
-                             FontWeight="SemiBold"
-                             TextWrapping="Wrap"
-                             VerticalAlignment="Center" />
-                  <TextBlock Grid.Column="3"
-                             Text="{Binding Source}"
-                             Classes="caption"
-                             VerticalAlignment="Center" />
-                  <TextBlock Grid.Column="4"
-                             Text="{Binding WatchedAt}"
-                             Classes="caption"
-                             VerticalAlignment="Center" />
+
+                  <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Text="{Binding Category}"
+                               Foreground="{StaticResource AccentBrush}"
+                               FontSize="12.5"
+                               FontWeight="SemiBold"
+                               TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Partition}" Classes="caption" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Bvid}" Classes="caption" />
+                    <TextBlock Text="{Binding WatchedAt}" Classes="caption" />
+                  </StackPanel>
                 </Grid>
               </Border>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
+      </Border>
+    </StackPanel>
+
+    <Border Classes="card" Padding="14,10" IsVisible="{Binding HasVideos}">
+      <Grid ColumnDefinitions="*,Auto,Auto">
+        <TextBlock Classes="caption"
+                   Text="{Binding PaginationText}"
+                   VerticalAlignment="Center" />
+        <Button Grid.Column="1"
+                Classes="ghost"
+                Content="上一页"
+                Command="{Binding PreviousPageCommand}"
+                IsEnabled="{Binding CanGoPrevious}"
+                Padding="12,6"
+                Margin="0,0,8,0" />
+        <Button Grid.Column="2"
+                Classes="ghost"
+                Content="下一页"
+                Command="{Binding NextPageCommand}"
+                IsEnabled="{Binding CanGoNext}"
+                Padding="12,6" />
       </Grid>
     </Border>
 
@@ -94,10 +259,8 @@
                      HorizontalAlignment="Center"
                      VerticalAlignment="Center" />
         </Border>
-        <TextBlock Classes="section" Text="视频库为空" HorizontalAlignment="Center" />
-        <TextBlock Classes="body"
-                   Text="点击“导入 V1 JSON”，选择 V1 输出的 merged_history_with_tags.json。导入器只读取该文件，并写入 V2 自己的 SQLite 数据库。"
-                   TextAlignment="Center" />
+        <TextBlock Classes="section" Text="{Binding EmptyHeading}" HorizontalAlignment="Center" />
+        <TextBlock Classes="body" Text="{Binding EmptyDescription}" TextAlignment="Center" />
         <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
           <Border Classes="pill"><TextBlock Classes="pillText" Text="archive 记录" /></Border>
           <Border Classes="pill"><TextBlock Classes="pillText" Text="detail_tags 两种格式" /></Border>
@@ -107,6 +270,6 @@
     </Border>
 
     <TextBlock Classes="caption"
-               Text="本页最多显示 200 条；可用搜索缩小范围。标签抓取、历史合并与 CSV 统计不在首轮范围内，V1 目录不会被修改。" />
+               Text="封面按需从上游图片地址加载并缓存于当前页面；封面获取失败或视频没有封面时显示占位。标签过多时仅显示前三个并标注剩余数量。" />
   </StackPanel>
 </UserControl>

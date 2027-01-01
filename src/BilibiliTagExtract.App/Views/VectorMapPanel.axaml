@@ -1,0 +1,66 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BilibiliTagExtract.App.ViewModels"
+             xmlns:controls="using:BilibiliTagExtract.App.Controls"
+             x:Class="BilibiliTagExtract.App.Views.VectorMapPanel"
+             x:DataType="vm:VectorMapViewModel">
+  <Border Classes="card">
+    <StackPanel Spacing="11">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Classes="eyebrow" Text="VECTOR MAP" VerticalAlignment="Center" />
+        <Border Grid.Column="1" Classes="pill">
+          <TextBlock Classes="pillText" Text="PCA · 前两主成分" />
+        </Border>
+      </Grid>
+      <TextBlock Classes="section" Text="视频向量地图" />
+      <TextBlock Classes="body"
+                 Text="每个点代表一个已向量化视频，颜色对应当前有效标签的类别。坐标由高维向量投影得到，只用于观察分布，不参与分类或训练。" />
+      <TextBlock Classes="caption" Text="{Binding Summary}" />
+
+      <Border Background="{StaticResource SoftBrush}"
+              BorderBrush="{StaticResource LineBrush}"
+              BorderThickness="1"
+              CornerRadius="14"
+              Height="360"
+              ClipToBounds="True">
+        <Grid>
+          <controls:VectorMapControl Points="{Binding Points}"
+                                     IsVisible="{Binding HasPoints}"
+                                     Margin="8" />
+          <StackPanel IsVisible="{Binding IsEmpty}"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center"
+                      Spacing="6"
+                      MaxWidth="420">
+            <TextBlock Text="暂无可视化的向量"
+                       FontSize="14"
+                       FontWeight="SemiBold"
+                       Foreground="{StaticResource InkBrush}"
+                       HorizontalAlignment="Center" />
+            <TextBlock Classes="caption"
+                       Text="导入视频并运行 embedding 零样本分类后，这里会出现按类别着色的散点。"
+                       TextAlignment="Center" />
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <TextBlock Classes="caption" Text="横轴与纵轴为主成分 1、2；方向和缩放不具有语义。" />
+      <ItemsControl ItemsSource="{Binding Legend}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <WrapPanel Orientation="Horizontal" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:VectorMapLegendItem">
+            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,14,7">
+              <Border Width="9" Height="9" CornerRadius="5" Background="{Binding Brush}" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding Name}" FontSize="12" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding CountText}" Classes="caption" VerticalAlignment="Center" />
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </Border>
+</UserControl>

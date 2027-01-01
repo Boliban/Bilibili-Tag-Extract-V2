@@ -42,6 +42,15 @@ public sealed partial class SettingsViewModel(AppServices services) : PageViewMo
     [ObservableProperty]
     public partial string LlmKeyStatus { get; set; } = string.Empty;
 
+    [ObservableProperty]
+    public partial bool UseSmallVideoList { get; set; }
+
+    [ObservableProperty]
+    public partial bool ShowVectorMap { get; set; } = true;
+
+    [ObservableProperty]
+    public partial string VectorMapMaxPoints { get; set; } = AppServices.DefaultVectorMapMaxPoints.ToString();
+
     public override Task RefreshAsync()
     {
         EmbeddingModelPath = services.Store.GetSetting(AppServices.EmbeddingModelSettingKey)
@@ -54,6 +63,9 @@ public sealed partial class SettingsViewModel(AppServices services) : PageViewMo
         LlmExtraPrompt = services.Store.GetSetting(AppServices.LlmExtraPromptSettingKey) ?? string.Empty;
         SessionLlmApiKey = services.SessionLlmApiKey ?? string.Empty;
         LlmKeyStatus = services.GetLlmApiKeyStatus();
+        UseSmallVideoList = services.GetVideoLibraryView() == "list";
+        ShowVectorMap = services.IsVectorMapEnabled;
+        VectorMapMaxPoints = services.GetVectorMapMaxPoints().ToString();
         return Task.CompletedTask;
     }
 
@@ -111,6 +123,29 @@ public sealed partial class SettingsViewModel(AppServices services) : PageViewMo
             services.SessionLlmApiKey = string.IsNullOrWhiteSpace(SessionLlmApiKey) ? null : SessionLlmApiKey.Trim();
             LlmKeyStatus = services.GetLlmApiKeyStatus();
             StatusMessage = "LLM 配置已保存；会话密钥没有写入数据库。";
+        });
+    }
+
+    [RelayCommand]
+    private async Task SaveUiSettingsAsync()
+    {
+        if (!int.TryParse(VectorMapMaxPoints, out int maxPoints) || maxPoints < 100 || maxPoints > 5000)
+        {
+            StatusMessage = "错误：向量地图最多点数必须是 100 到 5000 的整数。";
+            return;
+        }
+
+        await RunBusyAsync(async (cancellationToken, _) =>
+        {
+            await Task.Run(() =>
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                services.SetVideoLibraryView(UseSmallVideoList ? "list" : "cards");
+                services.Store.SetSetting(AppServices.VectorMapEnabledSettingKey, ShowVectorMap ? "true" : "false");
+                services.Store.SetSetting(AppServices.VectorMapMaxPointsSettingKey, maxPoints.ToString());
+            }, cancellationToken);
+            VectorMapMaxPoints = maxPoints.ToString();
+            StatusMessage = "界面显示设置已保存；返回视频库、智能分类或分析页后生效。";
         });
     }
 }

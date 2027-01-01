@@ -5,9 +5,9 @@
 ## 当前基线
 
 - 日期：2027-01-01。
-- 版本：`v0.3` 核心 MVP。已包含 SQLite、V1 合并 JSON 导入、类别新增/编辑、BGE-small-zh-v1.5 ONNX embedding、零样本分类、相似视频检索、`v3-vision` LLM 客户端与缓存、ML.NET 分类头训练与应用、分析与设置界面。
-- 未实现：零样本概率校准/低阈值、常驻内存向量索引与 ANN、混淆矩阵、模型过期自动标记、类别归档界面、独立 `prompts/` 文件、性能基准与打包。真实 LLM API 未用真实密钥调用。
-- 已有验证：Debug/Release 构建通过；36 个测试通过；真实 BGE 模型与合成数据完成导入→向量化→零样本→相似检索；合成 LLM 标签上训练并应用 ML.NET 分类头；LLM HTTP 客户端使用模拟 HTTP 响应测试；8 个页面用无头渲染检查；不可写 AppData 时数据目录会回退到可写位置。真实 ONNX 冒烟只在提供 `BILITAGE_TEST_MODEL_DIR` 时执行。
+- 版本：`v0.3` 核心 MVP（含界面交互增强）。已包含 SQLite、V1 合并 JSON 导入、类别新增/编辑、BGE-small-zh-v1.5 ONNX embedding、零样本分类、相似视频检索、`v3-vision` LLM 客户端与缓存、ML.NET 分类头训练与应用、分析与设置界面、可折叠侧栏、900×620 最小窗口、视频库大/小图标视图与封面标签、视频库与相似结果分页、分类/分析页 PCA 向量地图和界面显示设置。
+- 未实现：零样本概率校准/低阈值、常驻内存向量索引与 ANN、混淆矩阵、模型过期自动标记、类别归档界面、独立 `prompts/` 文件、性能基准与打包。真实 LLM API 未用真实密钥调用；视频封面未做磁盘缓存，地图不提供点选/悬浮详情。
+- 已有验证：Debug/Release 构建通过；41 个测试通过；真实 BGE 模型与合成数据完成导入→向量化→零样本→相似检索；合成 LLM 标签上训练并应用 ML.NET 分类头；LLM HTTP 客户端使用模拟 HTTP 响应测试；8 个页面用无头渲染检查，并在 900×620、侧栏折叠/展开状态下检查布局；不可写 AppData 时数据目录会回退到可写位置。真实 ONNX 冒烟只在提供 `BILITAGE_TEST_MODEL_DIR` 时执行。
 
 不要把规划中的能力写成已经实现的能力。性能结论必须来自本仓库或明确标注来源的实测。
 
@@ -52,6 +52,7 @@
 | ONNX 会话、分词器、模型清单与批处理 | `src/BilibiliTagExtract.Infrastructure/Embeddings/OnnxEmbeddingService.cs`、`EmbeddingModelLocator.cs` | 模型冒烟测试；模型文件不入库 | 架构、ADR-0003、实现状态 |
 | 零样本与类别原型 | `src/BilibiliTagExtract.Core/Classification/`、`Infrastructure/Classification/ZeroShotService.cs` | 零样本测试 | 实现状态、性能说明 |
 | 向量持久化、精确检索、ANN 评估 | `src/BilibiliTagExtract.Infrastructure/Retrieval/VectorSearchService.cs`；纯算法在 `Core/Embeddings/VectorMath.cs` | 余弦、Top-K 测试 | ADR-0003、性能说明、实现状态 |
+| 向量地图（PCA） | `Core/Embeddings/EmbeddingMapProjector.cs`、`Infrastructure/Retrieval/VectorMapService.cs`、`App/Controls/VectorMapControl.cs`、`App/Views/VectorMapPanel.axaml` | 投影与地图服务测试；无头渲染检查 | 实现状态、性能说明 |
 | LLM 请求、封面下载/缩放、响应解析、重试与缓存 | 纯解析与提示词在 `Core/Llm/V3VisionPrompt.cs`；网络与图片处理在 `Infrastructure/Llm/` | 提示词、解析器、缓存键、HTTP 与封面测试；真实调用需显式启用 | v3-vision 文档、ADR-0005、实现状态 |
 | 训练数据集、分类头、评估、模型产物 | `Infrastructure/Training/TrainingService.cs`；产物在 `<数据目录>/models/` | 标签筛选、切分、指标、应用测试 | ADR-0004、性能说明、实现状态 |
 | 应用路径与本地配置 | `src/BilibiliTagExtract.Infrastructure/Storage/AppPaths.cs` | `AppPathsTests` | 安全与隐私 |
@@ -96,7 +97,7 @@ git diff --check
 另外确认：
 
 - 没有把 V1 路径、个人历史、API Key、Cookie、数据库、模型权重或真实封面加入暂存区；
-- 新页面在默认窗口大小和最小窗口宽度下没有遮挡；当前最小窗口宽度为 1120；
+- 新页面在默认窗口大小和最小窗口（当前为 900×620）下没有遮挡；侧栏折叠/展开两种状态都要检查；
 - 新增依赖只出现在项目文件/集中版本文件中，没有本地路径或离线源；
 - 改动涉及的文档与 ADR 已更新；
 - 若环境限制导致某个命令不能执行，在交付说明中区分“未运行”“环境受阻”和“测试失败”，不要用未验证的结论代替结果。

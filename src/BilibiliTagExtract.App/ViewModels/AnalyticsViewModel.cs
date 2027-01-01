@@ -40,7 +40,9 @@ public sealed partial class AnalyticsViewModel(AppServices services) : PageViewM
 
     public ObservableCollection<DistributionBarItem> MonthBars { get; } = [];
 
-    public override Task RefreshAsync()
+    public VectorMapViewModel Map { get; } = new(services);
+
+    public override async Task RefreshAsync()
     {
         LibraryStats stats = services.Store.GetStats(services.GetActiveEmbeddingModelId());
         VideoCount = stats.VideoCount;
@@ -53,7 +55,7 @@ public sealed partial class AnalyticsViewModel(AppServices services) : PageViewM
         Replace(CategoryBars, stats.Categories);
         Replace(OriginBars, stats.Origins);
         Replace(MonthBars, stats.Months);
-        return Task.CompletedTask;
+        await Map.RefreshAsync();
     }
 
     private static void Replace(ObservableCollection<DistributionBarItem> target, IReadOnlyList<DistributionItem> source)

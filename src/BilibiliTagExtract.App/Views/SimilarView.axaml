@@ -16,7 +16,7 @@
                      Foreground="White"
                      FontSize="24"
                      FontWeight="SemiBold" />
-          <TextBlock Text="输入一个已经向量化的 BV 号。检索只比较 SQLite 中的向量，不重新调用 embedding 模型或 LLM。"
+          <TextBlock Text="输入一个已经向量化的 BV 号。检索只比较 SQLite 中的向量，不重新调用 embedding 模型或 LLM；结果按页查看。"
                      Foreground="#BCD0CA"
                      FontSize="13.5"
                      TextWrapping="Wrap"
@@ -35,7 +35,7 @@
             <TextBlock Text="检索方式" Foreground="#8FA7A0" FontSize="11.5" />
             <TextBlock Text="同一 embedding 模型" Foreground="White" FontSize="13.5" FontWeight="SemiBold" />
             <TextBlock Text="归一化向量的余弦相似度" Foreground="#BCD0CA" FontSize="12.5" />
-            <TextBlock Text="精确检索 · Top-10" Foreground="#BCD0CA" FontSize="12.5" />
+            <TextBlock Text="精确检索 · 最多取前 100 条" Foreground="#BCD0CA" FontSize="12.5" />
           </StackPanel>
         </Border>
       </Grid>
@@ -87,7 +87,7 @@
                     Margin="14,0,0,0" />
           </Grid>
         </Border>
-        <ItemsControl ItemsSource="{Binding Hits}">
+        <ItemsControl ItemsSource="{Binding VisibleHits}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:SimilarHitItem">
               <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="20,11">
@@ -107,6 +107,29 @@
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
+        <Border Padding="20,10"
+                Background="{StaticResource SoftBrush}"
+                BorderBrush="{StaticResource LineBrush}"
+                BorderThickness="0,1,0,0">
+          <Grid ColumnDefinitions="*,Auto,Auto">
+            <TextBlock Classes="caption"
+                       Text="{Binding PaginationText}"
+                       VerticalAlignment="Center" />
+            <Button Grid.Column="1"
+                    Classes="ghost"
+                    Content="上一页"
+                    Command="{Binding PreviousPageCommand}"
+                    IsEnabled="{Binding CanGoPrevious}"
+                    Padding="12,6"
+                    Margin="0,0,8,0" />
+            <Button Grid.Column="2"
+                    Classes="ghost"
+                    Content="下一页"
+                    Command="{Binding NextPageCommand}"
+                    IsEnabled="{Binding CanGoNext}"
+                    Padding="12,6" />
+          </Grid>
+        </Border>
       </StackPanel>
     </Border>
   </StackPanel>

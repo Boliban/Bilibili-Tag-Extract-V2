@@ -15,4 +15,10 @@ public sealed partial class NavigationItem : ObservableObject
 
     [ObservableProperty]
     public partial bool IsActive { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsTitleVisible { get; set; } = true;
+
+    [ObservableProperty]
+    public partial bool IsCompact { get; set; }
 }

@@ -1,11 +1,12 @@
 using System.Collections.ObjectModel;
+using Avalonia;
 using BilibiliTagExtract.App.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 namespace BilibiliTagExtract.App.ViewModels;
 
-public sealed class MainViewModel : ViewModelBase
+public sealed partial class MainViewModel : ViewModelBase
 {
     private PageViewModel _currentPage = null!;
 
@@ -43,10 +44,36 @@ public sealed class MainViewModel : ViewModelBase
 
     public IReadOnlyList<NavigationItem> Navigation { get; }
 
+    [ObservableProperty]
+    public partial bool IsSidebarExpanded { get; set; } = true;
+
+    [ObservableProperty]
+    public partial double SidebarWidth { get; set; } = 236;
+
+    [ObservableProperty]
+    public partial Thickness SidebarMargin { get; set; } = new(18, 24, 18, 20);
+
+    [ObservableProperty]
+    public partial string SidebarToggleGlyph { get; set; } = "‹";
+
     public PageViewModel CurrentPage
     {
         get => _currentPage;
         private set => SetProperty(ref _currentPage, value);
+    }
+
+    [RelayCommand]
+    private void ToggleSidebar()
+    {
+        IsSidebarExpanded = !IsSidebarExpanded;
+        SidebarWidth = IsSidebarExpanded ? 236 : 92;
+        SidebarMargin = IsSidebarExpanded ? new Thickness(18, 24, 18, 20) : new Thickness(12, 24, 12, 20);
+        SidebarToggleGlyph = IsSidebarExpanded ? "‹" : "›";
+        foreach (NavigationItem item in Navigation)
+        {
+            item.IsTitleVisible = IsSidebarExpanded;
+            item.IsCompact = !IsSidebarExpanded;
+        }
     }
 
     private async Task SelectAsync(NavigationItem selected)

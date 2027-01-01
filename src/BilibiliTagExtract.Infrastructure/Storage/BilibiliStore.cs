@@ -18,7 +18,9 @@ public sealed record VideoListRow(
     string? CategoryId,
     string? CategoryName,
     LabelOrigin? Origin,
-    double? Score);
+    double? Score,
+    string? CoverUrl = null,
+    IReadOnlyList<string>? Tags = null);
 
 public sealed record StoredEmbedding(long VideoId, string ModelId, int Dimension, string TextHash, float[] Vector);
 
@@ -324,20 +326,35 @@ public sealed class BilibiliStore
         return new VideoImportSummary(videos.Count, videos.Count, inserted, updated, 0);
     }
 
-    public IReadOnlyList<VideoListRow> GetVideoRows(string? search = null, int limit = 200)
+    public int GetVideoCount(string? search = null)
     {
         string term = (search ?? string.Empty).Trim();
         string pattern = "%" + term.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_") + "%";
         using SqliteConnection connection = OpenConnection();
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText =
-            "SELECT v.id, v.bvid, v.title, v.partition_name, v.view_at, v.author_name, c.id, c.name, l.origin, l.score " +
+            "SELECT COUNT(*) FROM videos v WHERE $term = '' OR v.title LIKE $pattern ESCAPE '\\' " +
+            "OR v.bvid LIKE $pattern ESCAPE '\\' OR v.partition_name LIKE $pattern ESCAPE '\\';";
+        command.Parameters.AddWithValue("$term", term);
+        command.Parameters.AddWithValue("$pattern", pattern);
+        return Convert.ToInt32(command.ExecuteScalar(), CultureInfo.InvariantCulture);
+    }
+
+    public IReadOnlyList<VideoListRow> GetVideoRows(string? search = null, int limit = 200, int offset = 0)
+    {
+        string term = (search ?? string.Empty).Trim();
+        string pattern = "%" + term.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_") + "%";
+        using SqliteConnection connection = OpenConnection();
+        using SqliteCommand command = connection.CreateCommand();
+        command.CommandText =
+            "SELECT v.id, v.bvid, v.title, v.partition_name, v.view_at, v.author_name, c.id, c.name, l.origin, l.score, v.cover_url " +
             "FROM videos v LEFT JOIN labels l ON l.video_id = v.id LEFT JOIN categories c ON c.id = l.category_id " +
             "WHERE $term = '' OR v.title LIKE $pattern ESCAPE '\\' OR v.bvid LIKE $pattern ESCAPE '\\' OR v.partition_name LIKE $pattern ESCAPE '\\' " +
-            "ORDER BY v.view_at DESC, v.id DESC LIMIT $limit;";
+            "ORDER BY v.view_at DESC, v.id DESC LIMIT $limit OFFSET $offset;";
         command.Parameters.AddWithValue("$term", term);
         command.Parameters.AddWithValue("$pattern", pattern);
         command.Parameters.AddWithValue("$limit", Math.Clamp(limit, 1, 2000));
+        command.Parameters.AddWithValue("$offset", Math.Max(0, offset));
         var rows = new List<VideoListRow>();
         using SqliteDataReader reader = command.ExecuteReader();
         while (reader.Read())
@@ -352,10 +369,15 @@ public sealed class BilibiliStore
                 reader.IsDBNull(6) ? null : reader.GetString(6),
                 reader.IsDBNull(7) ? null : reader.GetString(7),
                 reader.IsDBNull(8) ? null : LabelOriginExtensions.ParseStorageValue(reader.GetString(8)),
-                reader.IsDBNull(9) ? null : reader.GetDouble(9)));
+                reader.IsDBNull(9) ? null : reader.GetDouble(9),
+                reader.IsDBNull(10) ? null : reader.GetString(10)));
         }
 
-        return rows;
+        reader.Close();
+        Dictionary<long, List<string>> tags = LoadTags(connection, rows.Select(row => row.Id).ToArray());
+        return rows
+            .Select(row => row with { Tags = tags.TryGetValue(row.Id, out List<string>? list) ? list : [] })
+            .ToArray();
     }
 
     public IReadOnlyList<VideoListRow> GetVideoRowsByIds(IReadOnlyList<long> ids)
@@ -376,7 +398,7 @@ public sealed class BilibiliStore
         }
 
         command.CommandText =
-            "SELECT v.id, v.bvid, v.title, v.partition_name, v.view_at, v.author_name, c.id, c.name, l.origin, l.score " +
+            "SELECT v.id, v.bvid, v.title, v.partition_name, v.view_at, v.author_name, c.id, c.name, l.origin, l.score, v.cover_url " +
             "FROM videos v LEFT JOIN labels l ON l.video_id = v.id LEFT JOIN categories c ON c.id = l.category_id " +
             $"WHERE v.id IN ({string.Join(",", parameterNames)});";
         var byId = new Dictionary<long, VideoListRow>();
@@ -393,11 +415,16 @@ public sealed class BilibiliStore
                 reader.IsDBNull(6) ? null : reader.GetString(6),
                 reader.IsDBNull(7) ? null : reader.GetString(7),
                 reader.IsDBNull(8) ? null : LabelOriginExtensions.ParseStorageValue(reader.GetString(8)),
-                reader.IsDBNull(9) ? null : reader.GetDouble(9));
+                reader.IsDBNull(9) ? null : reader.GetDouble(9),
+                reader.IsDBNull(10) ? null : reader.GetString(10));
             byId[row.Id] = row;
         }
 
-        return ids.Where(byId.ContainsKey).Select(id => byId[id]).ToArray();
+        reader.Close();
+        Dictionary<long, List<string>> tags = LoadTags(connection, byId.Keys.ToArray());
+        return ids.Where(byId.ContainsKey)
+            .Select(id => byId[id] with { Tags = tags.TryGetValue(id, out List<string>? list) ? list : [] })
+            .ToArray();
     }
 
     public IReadOnlyList<VideoRecord> GetAllVideosWithTags()
@@ -900,6 +927,40 @@ public sealed class BilibiliStore
         command.CommandText = "SELECT 1 FROM categories WHERE id = $id AND archived_at IS NULL;";
         command.Parameters.AddWithValue("$id", id);
         return command.ExecuteScalar() is not null;
+    }
+
+    private static Dictionary<long, List<string>> LoadTags(SqliteConnection connection, IReadOnlyCollection<long> videoIds)
+    {
+        var result = new Dictionary<long, List<string>>();
+        foreach (long[] chunk in videoIds.Chunk(400))
+        {
+            using SqliteCommand command = connection.CreateCommand();
+            var parameterNames = new List<string>(chunk.Length);
+            for (int index = 0; index < chunk.Length; index++)
+            {
+                string name = "$video" + index;
+                parameterNames.Add(name);
+                command.Parameters.AddWithValue(name, chunk[index]);
+            }
+
+            command.CommandText =
+                $"SELECT video_id, tag FROM video_tags WHERE video_id IN ({string.Join(",", parameterNames)}) " +
+                "ORDER BY video_id, position;";
+            using SqliteDataReader reader = command.ExecuteReader();
+            while (reader.Read())
+            {
+                long id = reader.GetInt64(0);
+                if (!result.TryGetValue(id, out List<string>? list))
+                {
+                    list = [];
+                    result[id] = list;
+                }
+
+                list.Add(reader.GetString(1));
+            }
+        }
+
+        return result;
     }
 
     private static CategoryDefinition ReadCategory(SqliteDataReader reader) =>

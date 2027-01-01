@@ -21,11 +21,13 @@ public sealed partial class ClassifyViewModel(AppServices services) : PageViewMo
     [ObservableProperty]
     public partial string LlmKeyStatus { get; set; } = string.Empty;
 
-    public override Task RefreshAsync()
+    public VectorMapViewModel Map { get; } = new(services);
+
+    public override async Task RefreshAsync()
     {
         LlmKeyStatus = services.GetLlmApiKeyStatus();
         UpdateSummary();
-        return Task.CompletedTask;
+        await Map.RefreshAsync();
     }
 
     [RelayCommand]
@@ -37,6 +39,7 @@ public sealed partial class ClassifyViewModel(AppServices services) : PageViewMo
                 .RunAsync(progress, cancellationToken);
             UpdateSummary();
             LlmKeyStatus = services.GetLlmApiKeyStatus();
+            await Map.RefreshAsync();
             string message =
                 $"LLM 完成：检查 {result.Considered} 条，缓存命中 {result.CacheHits}，API 处理 {result.ApiVideos}，" +
                 $"请求 {result.ApiRequests} 次，写入标签 {result.LabelsWritten}，失败 {result.Failed}，使用封面 {result.CoversUsed}。";
@@ -61,6 +64,7 @@ public sealed partial class ClassifyViewModel(AppServices services) : PageViewMo
                 return service.Run(progress, cancellationToken);
             }, cancellationToken);
             UpdateSummary();
+            await Map.RefreshAsync();
             StatusMessage =
                 $"完成：处理 {result.VideosProcessed} 条视频，新建向量 {result.NewEmbeddings} 条，复用 {result.ReusedEmbeddings} 条，写入零样本标签 {result.LabelsWritten} 条。";
         });

@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:BilibiliTagExtract.App.ViewModels"
+             xmlns:views="using:BilibiliTagExtract.App.Views"
              x:Class="BilibiliTagExtract.App.Views.ClassifyView"
              x:DataType="vm:ClassifyViewModel">
   <StackPanel Spacing="16">
@@ -109,6 +110,8 @@
         </StackPanel>
       </Grid>
     </Border>
+
+    <views:VectorMapPanel DataContext="{Binding Map}" IsVisible="{Binding IsMapVisible}" />
 
     <TextBlock Classes="caption"
                Text="零样本与 LLM 通道均已接入。embedding 模型目录和 LLM 接口配置在“设置”页填写；LLM 首次运行会把标题、分区、标签与可用封面发送到配置的服务地址。" />

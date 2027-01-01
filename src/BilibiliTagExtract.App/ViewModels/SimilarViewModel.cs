@@ -9,6 +9,9 @@ namespace BilibiliTagExtract.App.ViewModels;
 
 public sealed partial class SimilarViewModel(AppServices services) : PageViewModel
 {
+    public const int PageSize = 10;
+    private const int MaxResults = 100;
+    private readonly List<SearchHit> _allHits = [];
     private string? _queryBvid;
     private SearchHit? _topHit;
 
@@ -16,7 +19,7 @@ public sealed partial class SimilarViewModel(AppServices services) : PageViewMod
 
     public override string Title => "相似视频";
 
-    public override string Description => "输入 BV 号复用已有向量查找相似视频；归属类别取自有效标签，不调用 embedding 或 LLM。";
+    public override string Description => "输入 BV 号复用已有向量查找相似视频；最多取前 100 条相似结果并分页查看。";
 
     [ObservableProperty]
     public partial string QueryBvid { get; set; } = string.Empty;
@@ -31,9 +34,24 @@ public sealed partial class SimilarViewModel(AppServices services) : PageViewMod
     [ObservableProperty]
     public partial string ResultsTitle { get; set; } = "还没有检索结果";
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanGoPrevious), nameof(CanGoNext))]
+    public partial int CurrentPage { get; set; } = 1;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanGoNext))]
+    public partial int TotalPages { get; set; } = 1;
+
+    [ObservableProperty]
+    public partial string PaginationText { get; set; } = string.Empty;
+
     public bool IsEmpty => !HasResults;
 
-    public ObservableCollection<SimilarHitItem> Hits { get; } = [];
+    public bool CanGoPrevious => CurrentPage > 1;
+
+    public bool CanGoNext => CurrentPage < TotalPages;
+
+    public ObservableCollection<SimilarHitItem> VisibleHits { get; } = [];
 
     [RelayCommand]
     private async Task SearchAsync()
@@ -48,23 +66,48 @@ public sealed partial class SimilarViewModel(AppServices services) : PageViewMod
         {
             progress.Report("正在比较已保存的向量…");
             SimilarSearchResult result = await Task.Run(
-                () => services.VectorSearch.Search(QueryBvid, 10, cancellationToken),
+                () => services.VectorSearch.Search(QueryBvid, MaxResults, cancellationToken),
                 cancellationToken);
-            Hits.Clear();
-            foreach (SearchHit hit in result.Hits)
-            {
-                Hits.Add(SimilarHitItem.From(hit));
-            }
-
+            _allHits.Clear();
+            _allHits.AddRange(result.Hits);
             _queryBvid = result.Query.Bvid;
-            _topHit = result.Hits.FirstOrDefault();
-            HasResults = Hits.Count > 0;
+            _topHit = _allHits.FirstOrDefault();
+            HasResults = _allHits.Count > 0;
             CanAcceptTop = _topHit?.CategoryId is not null;
-            ResultsTitle = $"与 {result.Query.Bvid} 最相似的视频（{Hits.Count} 条）";
-            StatusMessage = Hits.Count == 0
+            CurrentPage = 1;
+            TotalPages = Math.Max(1, (int)Math.Ceiling(_allHits.Count / (double)PageSize));
+            ApplyPage();
+            ResultsTitle = _allHits.Count == 0
+                ? $"与 {result.Query.Bvid} 最相似的视频"
+                : $"与 {result.Query.Bvid} 最相似的视频（前 {_allHits.Count} 条）";
+            StatusMessage = _allHits.Count == 0
                 ? "没有其它已向量化的视频可供比较。"
-                : "检索完成。相似度是归一化向量的余弦相似度。";
+                : $"检索完成：显示前 {_allHits.Count} 条；相似度是归一化向量的余弦相似度。";
         });
+    }
+
+    [RelayCommand]
+    private void PreviousPage()
+    {
+        if (!CanGoPrevious)
+        {
+            return;
+        }
+
+        CurrentPage--;
+        ApplyPage();
+    }
+
+    [RelayCommand]
+    private void NextPage()
+    {
+        if (!CanGoNext)
+        {
+            return;
+        }
+
+        CurrentPage++;
+        ApplyPage();
     }
 
     [RelayCommand]
@@ -85,6 +128,18 @@ public sealed partial class SimilarViewModel(AppServices services) : PageViewMod
             CanAcceptTop = false;
             StatusMessage = $"已将最相似邻居的类别“{categoryName}”写为 {_queryBvid} 的人工标签。";
         });
+    }
+
+    private void ApplyPage()
+    {
+        VisibleHits.Clear();
+        foreach (SearchHit hit in _allHits.Skip((CurrentPage - 1) * PageSize).Take(PageSize))
+        {
+            VisibleHits.Add(SimilarHitItem.From(hit));
+        }
+
+        PaginationText =
+            $"第 {CurrentPage} / {TotalPages} 页 · 每页 {PageSize} 条 · 本次检索最多显示前 {MaxResults} 条相似结果";
     }
 }
 

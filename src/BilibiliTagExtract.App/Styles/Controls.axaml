@@ -77,6 +77,14 @@
     <Setter Property="Padding" Value="11,5" />
   </Style>
 
+  <Style Selector="Border.tag">
+    <Setter Property="Background" Value="{StaticResource SoftBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="8,3" />
+  </Style>
+
   <Style Selector="TextBlock.pillText">
     <Setter Property="FontSize" Value="11.5" />
     <Setter Property="FontWeight" Value="SemiBold" />
@@ -111,6 +119,28 @@
     <Setter Property="Foreground" Value="White" />
   </Style>
 
+  <Style Selector="Button.nav.compact">
+    <Setter Property="Padding" Value="19,8" />
+  </Style>
+
+  <Style Selector="Button.collapse">
+    <Setter Property="Background" Value="#1B2C27" />
+    <Setter Property="Foreground" Value="{StaticResource AccentLightBrush}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Width" Value="24" />
+    <Setter Property="Height" Value="24" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="Button.collapse:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#274038" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+
   <Style Selector="Button.primary">
     <Setter Property="Background" Value="{StaticResource AccentBrush}" />
     <Setter Property="Foreground" Value="White" />
@@ -140,6 +170,11 @@
   <Style Selector="Button.ghost:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{StaticResource SoftBrush}" />
     <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+  </Style>
+
+  <Style Selector="Button.ghost.active /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource AccentSoftBrush}" />
+    <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
   </Style>
 
   <Style Selector="Button:disabled">

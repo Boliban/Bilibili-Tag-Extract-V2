@@ -15,9 +15,13 @@ public sealed class AppServices
     public const string LlmModelSettingKey = "llm.model";
     public const string LlmBatchSizeSettingKey = "llm.batch_size";
     public const string LlmExtraPromptSettingKey = "llm.extra_prompt";
+    public const string VideoLibraryViewSettingKey = "ui.video_library_view";
+    public const string VectorMapEnabledSettingKey = "ui.vector_map_enabled";
+    public const string VectorMapMaxPointsSettingKey = "ui.vector_map_max_points";
     public const string DefaultLlmBaseUrl = "https://api.deepseek.com";
     public const string DefaultLlmModel = "deepseek-flash";
     public const int DefaultLlmBatchSize = 5;
+    public const int DefaultVectorMapMaxPoints = 1500;
 
     public AppServices(string? dataDirectory = null)
     {
@@ -35,6 +39,7 @@ public sealed class AppServices
             Timeout = TimeSpan.FromSeconds(180),
         };
         Training = new TrainingService(Store, Path.Combine(Store.DataDirectory, "models"));
+        CoverImages = new CoverImageProvider(Http);
     }
 
     public BilibiliStore Store { get; }
@@ -42,6 +47,8 @@ public sealed class AppServices
     public VectorSearchService VectorSearch { get; }
 
     public TrainingService Training { get; }
+
+    public CoverImageProvider CoverImages { get; }
 
     public HttpClient Http { get; }
 
@@ -85,6 +92,29 @@ public sealed class AppServices
     }
 
     public ZeroShotService CreateZeroShotService(OnnxEmbeddingService embedding) => new(Store, embedding);
+
+    public string GetVideoLibraryView() =>
+        string.Equals(Store.GetSetting(VideoLibraryViewSettingKey), "list", StringComparison.OrdinalIgnoreCase)
+            ? "list"
+            : "cards";
+
+    public void SetVideoLibraryView(string viewMode) =>
+        Store.SetSetting(
+            VideoLibraryViewSettingKey,
+            string.Equals(viewMode, "list", StringComparison.OrdinalIgnoreCase) ? "list" : "cards");
+
+    public bool IsVectorMapEnabled =>
+        !bool.TryParse(Store.GetSetting(VectorMapEnabledSettingKey), out bool enabled) || enabled;
+
+    public int GetVectorMapMaxPoints()
+    {
+        string? raw = Store.GetSetting(VectorMapMaxPointsSettingKey);
+        return int.TryParse(raw, out int parsed)
+            ? Math.Clamp(parsed, 100, 5000)
+            : DefaultVectorMapMaxPoints;
+    }
+
+    public VectorMapService CreateVectorMapService() => new(Store);
 
     public string ResolveLlmApiKey()
     {
