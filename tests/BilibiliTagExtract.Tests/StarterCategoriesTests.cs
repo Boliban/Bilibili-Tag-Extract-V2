@@ -33,6 +33,8 @@ public sealed class StarterCategoriesTests
     [Fact]
     public void Other_category_is_available_as_fallback()
     {
-        Assert.Contains(StarterCategories.All, category => category.Name == "其他");
+        CategoryDefinition other = Assert.Single(StarterCategories.All, category => category.IsSystem);
+        Assert.Equal("system-other", other.Id);
+        Assert.Equal("其他", other.Name);
     }
 }

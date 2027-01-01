@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using BilibiliTagExtract.App.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -8,18 +9,18 @@ public sealed class MainViewModel : ViewModelBase
 {
     private PageViewModel _currentPage = null!;
 
-    public MainViewModel()
+    public MainViewModel(AppServices services)
     {
         (string Title, string Monogram, PageViewModel Page)[] pageSpecs =
         [
-            ("总览", "总", new OverviewViewModel()),
-            ("视频库", "库", new VideosViewModel()),
-            ("类别管理", "类", new CategoriesViewModel()),
-            ("智能分类", "分", new ClassifyViewModel()),
-            ("相似视频", "似", new SimilarViewModel()),
+            ("总览", "总", new OverviewViewModel(services)),
+            ("视频库", "库", new VideosViewModel(services)),
+            ("类别管理", "类", new CategoriesViewModel(services)),
+            ("智能分类", "分", new ClassifyViewModel(services)),
+            ("相似视频", "似", new SimilarViewModel(services)),
             ("模型训练", "训", new TrainingViewModel()),
-            ("分析", "析", new AnalyticsViewModel()),
-            ("设置", "设", new SettingsViewModel()),
+            ("分析", "析", new AnalyticsViewModel(services)),
+            ("设置", "设", new SettingsViewModel(services)),
         ];
 
         var items = new List<NavigationItem>(pageSpecs.Length);
@@ -31,13 +32,13 @@ public sealed class MainViewModel : ViewModelBase
                 Title = title,
                 Monogram = monogram,
                 Page = page,
-                SelectCommand = new RelayCommand(() => Select(item!)),
+                SelectCommand = new AsyncRelayCommand(() => SelectAsync(item!)),
             };
             items.Add(item);
         }
 
         Navigation = new ReadOnlyCollection<NavigationItem>(items);
-        Select(Navigation[0]);
+        _ = SelectAsync(Navigation[0]);
     }
 
     public IReadOnlyList<NavigationItem> Navigation { get; }
@@ -48,7 +49,7 @@ public sealed class MainViewModel : ViewModelBase
         private set => SetProperty(ref _currentPage, value);
     }
 
-    private void Select(NavigationItem selected)
+    private async Task SelectAsync(NavigationItem selected)
     {
         foreach (NavigationItem item in Navigation)
         {
@@ -56,5 +57,13 @@ public sealed class MainViewModel : ViewModelBase
         }
 
         CurrentPage = selected.Page;
+        try
+        {
+            await selected.Page.RefreshAsync();
+        }
+        catch (Exception exception)
+        {
+            selected.Page.StatusMessage = "刷新失败：" + exception.Message;
+        }
     }
 }

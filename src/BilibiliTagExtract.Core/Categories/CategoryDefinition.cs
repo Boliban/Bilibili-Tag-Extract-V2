@@ -9,4 +9,5 @@ public sealed record CategoryDefinition(
     string Name,
     string Description,
     string ColorHex,
-    int SortOrder);
+    int SortOrder,
+    bool IsSystem = false);

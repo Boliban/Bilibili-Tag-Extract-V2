@@ -61,10 +61,10 @@
     <Grid ColumnDefinitions="3*,2*">
       <Border Classes="card" Margin="0,0,14,0">
         <StackPanel Spacing="13">
-          <TextBlock Classes="eyebrow" Text="PLANNED WORKFLOW" />
+          <TextBlock Classes="eyebrow" Text="WORKFLOW" />
           <TextBlock Classes="section" Text="从导入到可用的分类" />
           <TextBlock Classes="body"
-                     Text="先把已有数据放进本地库，再确定类别和标签来源。下面三步目前只展示计划流程，按钮尚未启用。" />
+                     Text="先把已有数据放进本地库，再确定类别和标签来源。导入、类别管理与零样本分类现在可以直接使用。" />
 
           <Border Classes="soft">
             <Grid ColumnDefinitions="Auto,*">
@@ -91,23 +91,20 @@
               <TextBlock Text="03" Foreground="{StaticResource AccentBrush}" FontWeight="Bold" FontSize="12" Margin="0,2,14,0" />
               <StackPanel Grid.Column="1" Spacing="3">
                 <TextBlock Text="选择分类方式" FontWeight="SemiBold" FontSize="13.5" />
-                <TextBlock Classes="caption" Text="零样本 embedding、LLM 多模态标注，或用标注结果训练轻量分类头。" />
+                <TextBlock Classes="caption" Text="零样本 embedding 已接入；LLM 多模态标注和轻量分类头将在后续接入。" />
               </StackPanel>
             </Grid>
           </Border>
 
-          <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,3,0,0">
-            <Button Classes="primary" Content="导入 V1 合并文件" IsEnabled="False" />
-            <Button Classes="ghost" Content="查看类别" IsEnabled="False" />
-          </StackPanel>
+          <TextBlock Classes="caption" Margin="0,3,0,0" Text="从左侧进入“视频库”选择 V1 合并 JSON，再到“智能分类”运行零样本分类。" />
         </StackPanel>
       </Border>
 
       <Border Grid.Column="1" Classes="card">
         <StackPanel Spacing="13">
           <TextBlock Classes="eyebrow" Text="PIPELINE" />
-          <TextBlock Classes="section" Text="四条分类路径" />
-          <TextBlock Classes="body" Text="每条路径的结果都会记录来源和模型版本。" />
+          <TextBlock Classes="section" Text="分类与检索路径" />
+          <TextBlock Classes="body" Text="有效的零样本与相似检索已经可用；LLM 与分类头尚待接入。" />
 
           <Border Classes="soft" Padding="13,10">
             <Grid ColumnDefinitions="Auto,*,Auto">
@@ -116,7 +113,7 @@
                 <TextBlock Text="零样本 embedding" FontWeight="SemiBold" FontSize="13" />
                 <TextBlock Text="标题 + 分区 + 标签" Classes="caption" />
               </StackPanel>
-              <TextBlock Grid.Column="2" Classes="status" Text="待接入" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="2" Classes="status" Foreground="{StaticResource AccentBrush}" Text="可用" VerticalAlignment="Center" />
             </Grid>
           </Border>
 
@@ -138,7 +135,7 @@
                 <TextBlock Text="相似视频" FontWeight="SemiBold" FontSize="13" />
                 <TextBlock Text="复用向量与邻居标签" Classes="caption" />
               </StackPanel>
-              <TextBlock Grid.Column="2" Classes="status" Text="待接入" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="2" Classes="status" Foreground="{StaticResource AccentBrush}" Text="可用" VerticalAlignment="Center" />
             </Grid>
           </Border>
 

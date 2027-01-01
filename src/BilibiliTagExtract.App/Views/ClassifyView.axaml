@@ -4,6 +4,12 @@
              x:Class="BilibiliTagExtract.App.Views.ClassifyView"
              x:DataType="vm:ClassifyViewModel">
   <StackPanel Spacing="16">
+    <Border Classes="card" Padding="16,11">
+      <TextBlock Text="{Binding LibrarySummary}"
+                 FontSize="12.5"
+                 Foreground="{StaticResource MutedBrush}" />
+    </Border>
+
     <Grid ColumnDefinitions="*,*">
       <Border Classes="card" Margin="0,0,13,0">
         <StackPanel Spacing="14">
@@ -40,7 +46,7 @@
 
           <Button Classes="primary"
                   Content="生成向量并分类"
-                  IsEnabled="False"
+                  Command="{Binding RunZeroShotCommand}"
                   HorizontalAlignment="Left" />
         </StackPanel>
       </Border>
@@ -104,6 +110,6 @@
     </Border>
 
     <TextBlock Classes="caption"
-               Text="当前没有执行接口、模型下载器或 API 客户端；本页只说明两种分类方式的输入、输出与边界。" />
+               Text="零样本分类已接入。它需要 BGE-small-zh-v1.5 的 ONNX 模型文件，模型目录可在设置中填写；LLM 客户端尚未接入，因此右侧按钮保持禁用。" />
   </StackPanel>
 </UserControl>

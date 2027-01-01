@@ -85,12 +85,12 @@
                       CornerRadius="4"
                       Background="#D99A42"
                       VerticalAlignment="Center" />
-              <TextBlock Text="界面骨架"
+              <TextBlock Text="本地工作台"
                          Foreground="#F2D7AC"
                          FontSize="12"
                          FontWeight="SemiBold" />
             </StackPanel>
-            <TextBlock Text="导入、存储、向量与模型接口尚未接入。"
+            <TextBlock Text="导入、SQLite、零样本分类和向量检索已接入；LLM 与训练待接入。"
                        Foreground="{StaticResource SidebarMutedBrush}"
                        FontSize="11.5"
                        TextWrapping="Wrap"
@@ -100,7 +100,7 @@
       </Grid>
     </Border>
 
-    <Grid Grid.Column="1" RowDefinitions="Auto,*">
+    <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*">
       <Border Padding="34,26,34,18">
         <Grid ColumnDefinitions="*,Auto">
           <StackPanel Spacing="5" MaxWidth="820" HorizontalAlignment="Left">
@@ -114,7 +114,7 @@
                   Padding="12,6"
                   VerticalAlignment="Top"
                   Margin="24,6,0,0">
-            <TextBlock Text="v0.1 骨架 · 未接入数据"
+            <TextBlock Text="v0.2 · 本地运行"
                        Foreground="{StaticResource AmberBrush}"
                        FontSize="11.5"
                        FontWeight="SemiBold" />
@@ -122,7 +122,38 @@
         </Grid>
       </Border>
 
-      <ScrollViewer Grid.Row="1"
+      <Border Grid.Row="1"
+              Background="#EAF5F1"
+              BorderBrush="{StaticResource LineBrush}"
+              BorderThickness="0,1,0,1"
+              Padding="34,8"
+              IsVisible="{Binding CurrentPage.HasStatus}">
+        <Grid ColumnDefinitions="*,Auto">
+          <Grid ColumnDefinitions="Auto,*">
+            <ProgressBar IsIndeterminate="True"
+                         IsVisible="{Binding CurrentPage.IsBusy}"
+                         Width="72"
+                         Height="4"
+                         Margin="0,0,12,0"
+                         VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1"
+                       Text="{Binding CurrentPage.StatusMessage}"
+                       Foreground="{StaticResource InkBrush}"
+                       FontSize="12.5"
+                       TextWrapping="Wrap"
+                       VerticalAlignment="Center" />
+          </Grid>
+          <Button Grid.Column="1"
+                  Classes="ghost"
+                  Content="取消"
+                  Command="{Binding CurrentPage.CancelCommand}"
+                  IsVisible="{Binding CurrentPage.IsBusy}"
+                  Padding="12,5"
+                  Margin="12,0,0,0" />
+        </Grid>
+      </Border>
+
+      <ScrollViewer Grid.Row="2"
                     HorizontalScrollBarVisibility="Disabled"
                     VerticalScrollBarVisibility="Auto">
         <ContentControl Content="{Binding CurrentPage}" Margin="34,0,34,32" />

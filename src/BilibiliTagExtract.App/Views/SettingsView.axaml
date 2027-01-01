@@ -4,16 +4,37 @@
              x:Class="BilibiliTagExtract.App.Views.SettingsView"
              x:DataType="vm:SettingsViewModel">
   <StackPanel Spacing="16">
+    <Border Classes="card">
+      <StackPanel Spacing="11">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Classes="eyebrow" Text="EMBEDDING MODEL" VerticalAlignment="Center" />
+          <Border Grid.Column="1" Classes="pill"><TextBlock Classes="pillText" Text="BGE-small-zh-v1.5 ONNX" /></Border>
+        </Grid>
+        <TextBlock Classes="section" Text="模型目录" />
+        <TextBlock Classes="body"
+                   Text="零样本分类需要 vocab.txt 与 model_quantized.onnx（或 model.onnx）。模型权重不随仓库分发；支持通过本地目录或环境变量指定。" />
+        <TextBox Text="{Binding EmbeddingModelPath}" PlaceholderText="模型文件夹的绝对路径" />
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <Button Classes="primary" Content="保存模型目录" Command="{Binding SaveEmbeddingModelCommand}" />
+          <Button Classes="ghost" Content="选择文件夹" Click="OnBrowseModelClick" />
+          <Button Classes="ghost" Content="使用默认目录" Click="OnUseDefaultClick" />
+        </StackPanel>
+        <TextBlock Text="{Binding EmbeddingModelStatus}" FontSize="12.5" Foreground="{StaticResource AccentBrush}" TextWrapping="Wrap" />
+        <TextBlock Classes="caption" Text="{Binding EmbeddingDefaultDirectory, StringFormat='默认模型目录：{0}'}" />
+        <TextBlock Classes="caption" Text="环境变量 BILITAGE_V2_EMBEDDING_MODEL_DIR 也可以指定模型目录；显式保存的目录优先。" />
+      </StackPanel>
+    </Border>
+
     <Grid ColumnDefinitions="*,*">
       <Border Classes="card" Margin="0,0,13,0">
         <StackPanel Spacing="12">
           <Grid ColumnDefinitions="*,Auto">
             <TextBlock Classes="eyebrow" Text="LOCAL DATA" VerticalAlignment="Center" />
-            <Border Grid.Column="1" Classes="pill"><TextBlock Classes="pillText" Text="尚未创建" /></Border>
+            <Border Grid.Column="1" Classes="pill"><TextBlock Classes="pillText" Text="SQLite 已启用" /></Border>
           </Grid>
           <TextBlock Classes="section" Text="本地数据目录" />
           <TextBlock Classes="body"
-                     Text="配置、SQLite 数据库、embedding 模型、封面缓存与日志都放在应用自己的目录中。V1 目录只作为导入来源，不会在这里被修改。" />
+                     Text="SQLite 数据库保存在应用自己的数据目录中，启动时自动创建并执行模式迁移。V1 目录只作为导入来源，不会被修改。" />
           <Border Classes="soft" Margin="0,3,0,0">
             <StackPanel Spacing="6">
               <TextBlock Text="默认位置" Classes="caption" />
@@ -21,7 +42,7 @@
             </StackPanel>
           </Border>
           <TextBlock Classes="caption"
-                     Text="环境变量 BILITAGE_V2_DATA_DIR 可以覆盖该位置。当前只解析路径，不创建数据库、模型或缓存文件。" />
+                     Text="环境变量 BILITAGE_V2_DATA_DIR 可以覆盖该位置。测试时可指向独立目录，避免写入个人观看历史。" />
           <Border Height="1" Background="{StaticResource LineBrush}" />
           <StackPanel Spacing="4">
             <TextBlock Text="计划中的子路径" FontWeight="SemiBold" FontSize="13" />
@@ -85,19 +106,19 @@
           <Border Grid.Row="1" Classes="soft" Margin="0,0,10,0">
             <StackPanel Spacing="4">
               <TextBlock Classes="caption" Text="本地存储" />
-              <TextBlock Text="SQLite · 待接入" FontWeight="SemiBold" FontSize="13" />
+            <TextBlock Text="SQLite · 已接入" FontWeight="SemiBold" FontSize="13" />
             </StackPanel>
           </Border>
           <Border Grid.Row="1" Grid.Column="1" Classes="soft" Margin="0,0,10,0">
             <StackPanel Spacing="4">
               <TextBlock Classes="caption" Text="向量与训练" />
-              <TextBlock Text="ONNX Runtime · ML.NET · 待接入" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap" />
+              <TextBlock Text="ONNX Runtime · 已接入（需模型文件）" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap" />
             </StackPanel>
           </Border>
           <Border Grid.Row="1" Grid.Column="2" Classes="soft">
             <StackPanel Spacing="4">
               <TextBlock Classes="caption" Text="可视化" />
-              <TextBlock Text="LiveCharts2 · 待接入" FontWeight="SemiBold" FontSize="13" />
+              <TextBlock Text="原生进度条 · 已用于分析" FontWeight="SemiBold" FontSize="13" />
             </StackPanel>
           </Border>
         </Grid>

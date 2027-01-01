@@ -5,9 +5,9 @@
 ## 当前基线
 
 - 日期：2027-01-01。
-- 版本：`v0.1` 界面骨架。桌面壳可构建，8 个导航页可渲染，类别页显示 12 个只读的起始类别。
-- 未实现：V1 文件导入、SQLite 持久化、类别编辑、embedding、向量检索、LLM 请求、模型训练、真实数据图表、打包。
-- 已有验证：Release/Debug 构建通过；6 个单元测试通过；8 个页面已用无头渲染逐一检查。
+- 版本：`v0.2` 本地分类基础功能。已包含 SQLite、V1 合并 JSON 导入、类别新增/编辑、BGE-small-zh-v1.5 ONNX embedding、零样本分类、相似视频检索、分析页和模型目录设置。
+- 未实现：`v3-vision` LLM 客户端与封面处理、ML.NET 分类头训练与应用、LLM/训练界面、归档按钮、性能基准、打包。当前 20 个测试中真实 ONNX 冒烟只在提供 `BILITAGE_TEST_MODEL_DIR` 时执行。
+- 已有验证：Debug/Release 构建通过；20 个测试通过；真实 BGE 量化 ONNX 模型在合成数据上完成导入→向量化→零样本→相似检索；8 个页面已用无头渲染检查。
 
 不要把规划中的能力写成已经实现的能力。性能结论必须来自本仓库或明确标注来源的实测。
 
@@ -15,10 +15,11 @@
 
 1. [README](README.md)：当前状态、运行命令、仓库结构。
 2. 本文件：约束、文件位置与完成标准。
-3. [架构说明](docs/architecture.md)：边界、数据流与目标模型。
-4. [开发指南](docs/development.md)：依赖、测试和常见改动流程。
-5. [决策记录](docs/decisions/index.md) 中与任务相关的 ADR。
-6. 按任务追加阅读：
+3. [实现状态](docs/implementation-status.md)：实际完成范围、实际表结构、与设计差异和未完成项。
+4. [架构说明](docs/architecture.md)：边界、数据流与目标模型。
+5. [开发指南](docs/development.md)：依赖、测试和常见改动流程。
+6. [决策记录](docs/decisions/index.md) 中与任务相关的 ADR。
+7. 按任务追加阅读：
    - 修改 LLM、提示词或缓存键：先读 [v3-vision 提示词契约](docs/prompt-v3-vision.md) 与 [ADR-0002](docs/decisions/0002-prompt-v3-vision.md)、[ADR-0005](docs/decisions/0005-llm-vision-provider.md)。
    - 修改 embedding、检索或训练：先读 [ADR-0003](docs/decisions/0003-embedding-and-vector-search.md)、[ADR-0004](docs/decisions/0004-training-label-provenance.md) 与 [性能说明](docs/performance.md)。
    - 涉及导入、日志、密钥、封面或对外请求：先读 [安全与隐私](docs/security-and-privacy.md)。
@@ -45,11 +46,12 @@
 | --- | --- | --- | --- |
 | 类别字段、默认类别、类别规则 | `src/BilibiliTagExtract.Core/Categories/` | `tests/BilibiliTagExtract.Tests/` 中增加类别测试 | 架构“类别模型” |
 | 纯分类规则、标签来源策略、kNN 投票、校准计算 | `src/BilibiliTagExtract.Core/Classification/` | 对应的 Core 单元测试 | 架构、相关 ADR |
-| V1 JSON 导入与规范化 | `src/BilibiliTagExtract.Infrastructure/Import/`；不要写入 V1 目录 | 合成 JSON 夹具与导入器测试 | 架构、开发指南、路线图 |
-| SQLite 连接、模式、迁移、仓储 | `src/BilibiliTagExtract.Infrastructure/Storage/` | 迁移与仓储测试，使用临时目录数据库 | 架构“存储模型”、开发指南 |
-| embedding 文本模板与哈希 | `src/BilibiliTagExtract.Core/Embeddings/Text/` | 文本规范化与哈希稳定性测试 | 架构、性能说明 |
-| ONNX 会话、分词器、模型清单与批处理 | `src/BilibiliTagExtract.Infrastructure/Embeddings/` | 模型契约测试；模型文件不入库 | 架构、ADR-0003、性能说明 |
-| 向量持久化、精确检索、ANN 评估 | `src/BilibiliTagExtract.Infrastructure/Vectors/`；纯算法在 `Core/` | 余弦、Top-K、矩阵一致性测试；基准测试 | ADR-0003、性能说明 |
+| V1 JSON 导入与规范化 | `src/BilibiliTagExtract.Infrastructure/Import/V1HistoryImporter.cs`；不要写入 V1 目录 | 合成 JSON 测试 | 架构、开发指南、路线图 |
+| SQLite 连接、模式、迁移、仓储 | `src/BilibiliTagExtract.Infrastructure/Storage/BilibiliStore.cs`、`VectorBlob.cs` | 临时目录数据库测试 | 实现状态、开发指南 |
+| embedding 文本模板与哈希 | `src/BilibiliTagExtract.Core/Embeddings/EmbeddingTextBuilder.cs` | 文本规范化与哈希稳定性测试 | 架构、实现状态 |
+| ONNX 会话、分词器、模型清单与批处理 | `src/BilibiliTagExtract.Infrastructure/Embeddings/OnnxEmbeddingService.cs`、`EmbeddingModelLocator.cs` | 模型冒烟测试；模型文件不入库 | 架构、ADR-0003、实现状态 |
+| 零样本与类别原型 | `src/BilibiliTagExtract.Core/Classification/`、`Infrastructure/Classification/ZeroShotService.cs` | 零样本测试 | 实现状态、性能说明 |
+| 向量持久化、精确检索、ANN 评估 | `src/BilibiliTagExtract.Infrastructure/Retrieval/VectorSearchService.cs`；纯算法在 `Core/Embeddings/VectorMath.cs` | 余弦、Top-K 测试 | ADR-0003、性能说明、实现状态 |
 | LLM 请求、封面下载/缩放、响应解析、重试与缓存 | 纯解析与提示词在 `Core/Llm/`；网络与图片处理在 `Infrastructure/Llm/`；提示词文本在 `prompts/` | 提示词快照、解析器、缓存键测试；外部调用测试需显式启用 | v3-vision 文档、ADR-0005 |
 | 训练数据集、分类头、评估、模型产物 | 规则在 `Core/Training/`；ML.NET 实现与产物存储待定位置：`Infrastructure/Training/` | 标签筛选、切分、指标与版本清理测试 | ADR-0004、性能说明 |
 | 应用路径与本地配置 | `src/BilibiliTagExtract.Infrastructure/Storage/AppPaths.cs` | `AppPathsTests` | 安全与隐私 |

@@ -16,7 +16,7 @@
                      Foreground="White"
                      FontSize="24"
                      FontWeight="SemiBold" />
-          <TextBlock Text="视频只需向量化一次。相似检索比较已保存的向量，不重复调用 embedding 模型，也不依赖 LLM。"
+          <TextBlock Text="输入一个已经向量化的 BV 号。检索只比较 SQLite 中的向量，不重新调用 embedding 模型或 LLM。"
                      Foreground="#BCD0CA"
                      FontSize="13.5"
                      TextWrapping="Wrap"
@@ -35,7 +35,7 @@
             <TextBlock Text="检索方式" Foreground="#8FA7A0" FontSize="11.5" />
             <TextBlock Text="同一 embedding 模型" Foreground="White" FontSize="13.5" FontWeight="SemiBold" />
             <TextBlock Text="归一化向量的余弦相似度" Foreground="#BCD0CA" FontSize="12.5" />
-            <TextBlock Text="精确检索 · Top-K 邻居" Foreground="#BCD0CA" FontSize="12.5" />
+            <TextBlock Text="精确检索 · Top-10" Foreground="#BCD0CA" FontSize="12.5" />
           </StackPanel>
         </Border>
       </Grid>
@@ -43,42 +43,18 @@
 
     <Border Classes="card" Padding="16">
       <Grid ColumnDefinitions="*,Auto">
-        <TextBox IsEnabled="False"
-                 PlaceholderText="输入 BV 号，或从视频库选择一个视频（尚未接入）"
+        <TextBox Text="{Binding QueryBvid}"
+                 PlaceholderText="输入 BV 号，例如 BV1xxxxxxxxx"
                  Margin="0,0,10,0" />
         <Button Grid.Column="1"
                 Classes="primary"
                 Content="查找相似视频"
-                IsEnabled="False" />
+                Command="{Binding SearchCommand}" />
       </Grid>
     </Border>
 
-    <Grid ColumnDefinitions="*,*,*">
-      <Border Classes="card" Margin="0,0,12,0" Padding="18">
-        <StackPanel Spacing="7">
-          <TextBlock Text="已保存向量" Classes="caption" />
-          <TextBlock Text="0" Classes="metric" FontSize="26" />
-          <TextBlock Text="可复用的视频向量" Classes="caption" />
-        </StackPanel>
-      </Border>
-      <Border Grid.Column="1" Classes="card" Margin="0,0,12,0" Padding="18">
-        <StackPanel Spacing="7">
-          <TextBlock Text="带标签的邻居" Classes="caption" />
-          <TextBlock Text="0" Classes="metric" FontSize="26" />
-          <TextBlock Text="可参与加权投票的视频" Classes="caption" />
-        </StackPanel>
-      </Border>
-      <Border Grid.Column="2" Classes="card" Padding="18">
-        <StackPanel Spacing="7">
-          <TextBlock Text="上次检索耗时" Classes="caption" />
-          <TextBlock Text="—" Classes="metric" FontSize="26" />
-          <TextBlock Text="接入后记录 p50 / p95" Classes="caption" />
-        </StackPanel>
-      </Border>
-    </Grid>
-
-    <Border Classes="card" Padding="28">
-      <StackPanel Spacing="11" HorizontalAlignment="Center" MaxWidth="640">
+    <Border Classes="card" Padding="0" ClipToBounds="True" IsVisible="{Binding IsEmpty}">
+      <StackPanel Spacing="11" Margin="28" HorizontalAlignment="Center" MaxWidth="640">
         <Border Width="58" Height="58" CornerRadius="18" Background="#F0ECFA" HorizontalAlignment="Center">
           <TextBlock Text="似"
                      Foreground="#7555B5"
@@ -87,14 +63,50 @@
                      HorizontalAlignment="Center"
                      VerticalAlignment="Center" />
         </Border>
-        <TextBlock Classes="section" Text="还没有可用于对比的向量" HorizontalAlignment="Center" />
+        <TextBlock Classes="section" Text="还没有检索结果" HorizontalAlignment="Center" />
         <TextBlock Classes="body"
-                   Text="完成首次 embedding 分类后，视频向量会与模型标识、文本哈希一起保存。相似视频页据此返回最近邻，并可按邻居标签生成归类建议。"
+                   Text="先到视频库导入数据，再到智能分类运行一次零样本分类。完成后输入任意视频的 BV 号，这里会显示最相似的邻居及其有效类别。"
                    TextAlignment="Center" />
-        <Border Classes="soft" Margin="0,5,0,0">
-          <TextBlock Classes="caption"
-                     Text="归类建议不会直接覆盖人工标签。达到阈值的建议可手动接受；自动写入需要显式开启，并记录邻居、相似度和阈值。" />
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card" Padding="0" ClipToBounds="True" IsVisible="{Binding HasResults}">
+      <StackPanel>
+        <Border Padding="20,16" Background="{StaticResource SoftBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="4">
+              <TextBlock Classes="section" FontSize="16" Text="{Binding ResultsTitle}" />
+              <TextBlock Classes="caption" Text="最相似邻居的类别可以作为人工标签采用；相似度不是校准后的概率。" />
+            </StackPanel>
+            <Button Grid.Column="1"
+                    Classes="primary"
+                    Content="采用最相似邻居的类别"
+                    Command="{Binding AcceptTopCommand}"
+                    IsEnabled="{Binding CanAcceptTop}"
+                    VerticalAlignment="Center"
+                    Margin="14,0,0,0" />
+          </Grid>
         </Border>
+        <ItemsControl ItemsSource="{Binding Hits}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:SimilarHitItem">
+              <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="20,11">
+                <Grid ColumnDefinitions="70,*,170,100">
+                  <TextBlock Text="{Binding Similarity}"
+                             Foreground="{StaticResource AccentBrush}"
+                             FontWeight="SemiBold"
+                             VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="1" Spacing="2" Margin="0,0,12,0">
+                    <TextBlock Text="{Binding Title}" FontSize="13" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Bvid}" Classes="caption" />
+                  </StackPanel>
+                  <TextBlock Grid.Column="2" Text="{Binding Category}" FontSize="12.5" VerticalAlignment="Center" TextWrapping="Wrap" />
+                  <TextBlock Grid.Column="3" Text="{Binding Source}" Classes="caption" VerticalAlignment="Center" />
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
       </StackPanel>
     </Border>
   </StackPanel>

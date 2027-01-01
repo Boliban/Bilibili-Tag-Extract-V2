@@ -14,87 +14,94 @@
                      VerticalAlignment="Center" />
         </Border>
         <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center" Spacing="4">
-          <TextBlock Classes="section" Text="起始类别集" />
+          <TextBlock Classes="section" Text="用户类别" />
           <TextBlock Classes="body"
-                     Text="名称取自 V1 默认类别，描述为 V2 新增。这些卡片目前只读；编辑、增删和持久化将在类别管理功能中接入。" />
+                     Text="名称和描述会编码成零样本类别原型。修改后无需重算视频向量；系统兜底类别“其他”保持固定名称，不能归档。" />
         </StackPanel>
-        <Border Grid.Column="2"
-                Background="{StaticResource AmberSoftBrush}"
-                CornerRadius="100"
-                Padding="12,6"
-                VerticalAlignment="Center">
-          <TextBlock Text="只读预览"
-                     Foreground="{StaticResource AmberBrush}"
-                     FontSize="11.5"
-                     FontWeight="SemiBold" />
-        </Border>
+        <Button Grid.Column="2"
+                Classes="primary"
+                Content="新增类别"
+                Command="{Binding StartAddCommand}"
+                VerticalAlignment="Center" />
       </Grid>
     </Border>
 
-    <ItemsControl ItemsSource="{Binding Categories}">
-      <ItemsControl.ItemsPanel>
-        <ItemsPanelTemplate>
-          <WrapPanel Orientation="Horizontal" />
-        </ItemsPanelTemplate>
-      </ItemsControl.ItemsPanel>
-      <ItemsControl.ItemTemplate>
-        <DataTemplate x:DataType="vm:CategoryCardItem">
-          <Border Classes="card"
-                  Width="300"
-                  Margin="0,0,14,14"
-                  Padding="18">
-            <StackPanel Spacing="10">
-              <Grid ColumnDefinitions="Auto,*,Auto">
+    <Grid ColumnDefinitions="330,*">
+      <Border Classes="card" Padding="10" Margin="0,0,14,0">
+        <ListBox ItemsSource="{Binding Categories}"
+                 SelectedItem="{Binding SelectedCategory}"
+                 Background="Transparent"
+                 BorderThickness="0"
+                 MaxHeight="540">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:CategoryCardItem">
+              <Grid ColumnDefinitions="Auto,*,Auto" Margin="4,6">
                 <Border Width="10"
                         Height="10"
                         CornerRadius="5"
                         Background="{Binding AccentBrush}"
                         VerticalAlignment="Center" />
-                <TextBlock Grid.Column="1"
-                           Text="{Binding Name}"
-                           Margin="10,0,0,0"
-                           FontSize="16"
-                           FontWeight="SemiBold"
-                           Foreground="{StaticResource InkBrush}" />
-                <Border Grid.Column="2"
-                        Background="{StaticResource SoftBrush}"
-                        CornerRadius="8"
-                        Padding="8,3">
-                  <TextBlock Text="{Binding IndexLabel}"
-                             FontSize="11"
-                             Foreground="{StaticResource FaintBrush}" />
-                </Border>
+                <StackPanel Grid.Column="1" Margin="10,0,8,0" Spacing="3">
+                  <TextBlock Text="{Binding Name}"
+                             FontSize="14"
+                             FontWeight="SemiBold" />
+                  <TextBlock Text="{Binding Description}"
+                             Classes="caption"
+                             TextWrapping="Wrap" />
+                </StackPanel>
+                <TextBlock Grid.Column="2"
+                           Text="{Binding IndexLabel}"
+                           Classes="caption"
+                           VerticalAlignment="Top" />
               </Grid>
-              <TextBlock Classes="body"
-                         Text="{Binding Description}"
-                         MinHeight="42" />
-              <Border Height="1" Background="{StaticResource LineBrush}" />
-              <TextBlock Classes="caption" Text="用于零样本类别原型的描述" />
-            </StackPanel>
-          </Border>
-        </DataTemplate>
-      </ItemsControl.ItemTemplate>
-    </ItemsControl>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Border>
 
-    <Border Classes="card" Padding="20">
-      <StackPanel Spacing="10">
-        <TextBlock Classes="eyebrow" Text="CATEGORY CONVENTIONS" />
-        <TextBlock Classes="section" Text="类别设计的约定" />
-        <Grid ColumnDefinitions="*,*,*">
-          <StackPanel Margin="0,0,18,0" Spacing="4">
-            <TextBlock Text="名称与 ID" FontWeight="SemiBold" FontSize="13.5" />
-            <TextBlock Classes="caption" Text="名称唯一；重命名时保持类别 ID 不变，已有标签仍可追溯。" />
+      <Border Grid.Column="1" Classes="card" IsVisible="{Binding IsEditorVisible}">
+        <StackPanel Spacing="10">
+          <TextBlock Classes="eyebrow" Text="CATEGORY EDITOR" />
+          <TextBlock Classes="section" Text="{Binding EditorHeading}" />
+          <TextBlock Classes="body" Text="{Binding EditorHint}" />
+
+          <TextBlock Text="名称" FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0" />
+          <TextBox Text="{Binding EditorName}"
+                   IsReadOnly="{Binding IsNameReadOnly}"
+                   MaxLength="24"
+                   PlaceholderText="例如：摄影" />
+
+          <TextBlock Text="描述" FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0" />
+          <TextBox Text="{Binding EditorDescription}"
+                   AcceptsReturn="True"
+                   TextWrapping="Wrap"
+                   MinHeight="96"
+                   MaxLength="500"
+                   PlaceholderText="说明这个类别包含什么内容。描述会参与零样本分类。" />
+
+          <TextBlock Text="颜色（#RRGGBB）" FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0" />
+          <TextBox Text="{Binding EditorColorHex}"
+                   MaxLength="7"
+                   PlaceholderText="#1D7A6A" />
+
+          <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,6,0,0">
+            <Button Classes="primary"
+                    Content="保存类别"
+                    Command="{Binding SaveCategoryCommand}" />
+            <TextBlock Classes="caption"
+                       Text="新增或修改后立即写入本地 SQLite。"
+                       VerticalAlignment="Center" />
           </StackPanel>
-          <StackPanel Grid.Column="1" Margin="0,0,18,0" Spacing="4">
-            <TextBlock Text="描述参与分类" FontWeight="SemiBold" FontSize="13.5" />
-            <TextBlock Classes="caption" Text="描述会编码成类别原型；修改名称或描述后，需要重算零样本得分。" />
+
+          <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,4,0,0" />
+          <StackPanel Spacing="5">
+            <TextBlock Text="与其它功能的关系" FontWeight="SemiBold" FontSize="13" />
+            <TextBlock Classes="caption" Text="零样本：类别原型会随名称或描述变化，视频向量不变。" />
+            <TextBlock Classes="caption" Text="LLM：提示词只使用类别名称；缓存键包含类别集合哈希。" />
+            <TextBlock Classes="caption" Text="训练：类别集合或标签变化后，既有分类头应重新训练。" />
           </StackPanel>
-          <StackPanel Grid.Column="2" Spacing="4">
-            <TextBlock Text="删除与归档" FontWeight="SemiBold" FontSize="13.5" />
-            <TextBlock Classes="caption" Text="被使用的类别先归档；旧预测保留类别快照，分类头需要重训。" />
-          </StackPanel>
-        </Grid>
-      </StackPanel>
-    </Border>
+        </StackPanel>
+      </Border>
+    </Grid>
   </StackPanel>
 </UserControl>

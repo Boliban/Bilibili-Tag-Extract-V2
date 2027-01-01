@@ -16,7 +16,7 @@ public static class StarterCategories
         new("starter-remix", "鬼畜", "鬼畜、音MAD、恶搞配音与二创整活。", "#CC5656", 6),
         new("starter-screen", "影视", "影视解说、剪辑、短片、预告与影视杂谈。", "#3C7EA8", 7),
         new("starter-knowledge", "知识", "科学、历史、法律、财经、心理与学习方法。", "#3D8A57", 8),
-        new("system-other", "其他", "无法归入以上类别的视频。", "#78847F", 9),
+        new("system-other", "其他", "无法归入以上类别的视频。", "#78847F", 9, IsSystem: true),
         new("starter-ai", "AI", "人工智能、机器学习、AI 工具与 AI 生成内容。", "#2C8FA3", 10),
         new("starter-dogs", "狗狗", "以狗为主角或主要记录对象的视频。", "#B1763A", 11),
         new("starter-camera", "相机", "相机、镜头、摄影器材与拍摄技巧。", "#5C6D80", 12),

@@ -48,8 +48,11 @@ CI 使用普通 GitHub runner 的 `dotnet test`，不要为了让本地受限环
 
 当前测试覆盖：
 
-- `StarterCategoriesTests`：起始类别的数量、唯一性、颜色格式、排序与“其他”兜底；
-- `AppPathsTests`：数据目录覆盖、派生路径和默认目录归属，不创建实际文件。
+- 类别与路径：起始类别、唯一性、系统兜底、数据目录覆盖；
+- 纯算法：embedding 文本模板与哈希、向量归一化/点积/Top-K；
+- 存储与导入：V1 JSON 两种标签格式、重复 BV、类别规则、模式初始化、统计；
+- 零样本与相似检索：向量缓存复用、人工标签不被覆盖、Top-K 排除自身与人工采用邻居类别；
+- 真实模型冒烟：仅设置 `BILITAGE_TEST_MODEL_DIR` 时执行 BGE ONNX 推理。
 
 ## 3. 依赖管理
 
@@ -64,16 +67,17 @@ CI 使用普通 GitHub runner 的 `dotnet test`，不要为了让本地受限环
 | Avalonia.Fonts.Inter | 12.2.2 | UI 字体 |
 | Avalonia.Themes.Fluent2 | 12.2.2 | Fluent2 主题 |
 | CommunityToolkit.Mvvm | 8.4.2 | MVVM 基类与源生成 |
+| Microsoft.Data.Sqlite | 11.0.1 | SQLite 访问 |
+| Microsoft.ML.OnnxRuntime | 1.32.0 | ONNX 推理 |
+| Microsoft.ML.Tokenizers | 3.0.0 | BERT WordPiece 分词 |
+| Microsoft.ML | 6.0.0 | 已引用，分类头训练尚未接入 |
+| SkiaSharp | 3.119.4 | 与 Avalonia 对齐的图像处理依赖；封面处理尚未接入 |
 | xunit.v3 | 4.0.4 | 测试框架与 MTP 集成 |
 
 后续候选依赖（2027-01-01 查询 nuget.org 的稳定版；未加入项目，兼容性未验证）：
 
 | 候选包 | 查询到的版本 | 预计用途 |
 | --- | --- | --- |
-| `Microsoft.Data.Sqlite` | 11.0.1 | SQLite 访问 |
-| `Microsoft.ML.OnnxRuntime` | 1.32.0 | ONNX 推理 |
-| `Microsoft.ML.Tokenizers` | 3.0.0 | 分词器；需要验证 BERT WordPiece API |
-| `Microsoft.ML` | 6.0.0 | 线性分类头训练与评估 |
 | `LiveChartsCore.SkiaSharpView.Avalonia` | 2.2.0 | 图表；先验证 Avalonia 12 兼容性 |
 | `Avalonia.Controls.DataGrid` | 12.1.2 | 如需表格控件；与 12.2 核心包的兼容性需测试 |
 
